@@ -88,6 +88,14 @@ db.exec(`CREATE TABLE IF NOT EXISTS admin_audit_log (
   created_at INTEGER NOT NULL
 )`)
 
+db.exec(`CREATE TABLE IF NOT EXISTS ai_keys (
+  id TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  ciphertext TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+)`)
+
 db.pragma('foreign_keys = ON')
 
 // --- First admin account ---------------------------------------------------

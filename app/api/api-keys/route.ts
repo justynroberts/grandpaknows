@@ -23,6 +23,7 @@ export async function GET() {
         id: key.id,
         name: key.name,
         prefix: key.prefix,
+        scopes: key.scopes || [],
         createdAt: key.createdAt.toISOString(),
         lastUsedAt: key.lastUsedAt?.toISOString() || null,
         expiresAt: key.expiresAt?.toISOString() || null,
@@ -44,9 +45,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { name, expiresIn } = await request.json()
+    const { name, expiresIn, access } = await request.json()
+    // 'read' keys can only call GET endpoints. Anything else is full access.
+    const scopes = access === 'read' ? ['read'] : ['read', 'write']
 
-    if (!name) {
+    if (typeof name !== 'string' || !name.trim() || name.length > 100) {
       return NextResponse.json(
         { error: 'Name is required' },
         { status: 400 }
@@ -78,6 +81,7 @@ export async function POST(request: Request) {
       name,
       keyHash,
       prefix,
+      scopes,
       expiresAt,
       createdAt: now,
     }).returning()
@@ -88,6 +92,7 @@ export async function POST(request: Request) {
         id: newKey.id,
         name: newKey.name,
         prefix: newKey.prefix,
+        scopes: newKey.scopes,
         createdAt: newKey.createdAt.toISOString(),
         expiresAt: newKey.expiresAt?.toISOString() || null,
       },

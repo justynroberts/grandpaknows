@@ -1,6 +1,7 @@
 'use client'
 
 import { Node, mergeAttributes } from '@tiptap/core'
+import { runPythonSandboxed, parsePackageList } from '@/lib/python-sandbox'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { Code2, Play, Trash2, Copy, Check, RotateCcw, Terminal, Eye, EyeOff, Sparkles, X, Send, Package } from 'lucide-react'
@@ -23,39 +24,6 @@ interface PythonBlockComponentProps {
   deleteNode: () => void
 }
 
-// Load Pyodide for Python execution
-let pyodidePromise: Promise<unknown> | null = null
-
-const loadPyodide = async () => {
-  if (pyodidePromise) return pyodidePromise
-
-  pyodidePromise = new Promise(async (resolve, reject) => {
-    try {
-      // Load Pyodide script
-      if (!(window as unknown as { loadPyodide?: unknown }).loadPyodide) {
-        const script = document.createElement('script')
-        script.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js'
-        script.async = true
-        await new Promise<void>((res, rej) => {
-          script.onload = () => res()
-          script.onerror = () => rej(new Error('Failed to load Pyodide'))
-          document.head.appendChild(script)
-        })
-      }
-
-      const pyodide = await (window as unknown as { loadPyodide: (options: { indexURL: string }) => Promise<unknown> }).loadPyodide({
-        indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
-      })
-      resolve(pyodide)
-    } catch (err) {
-      pyodidePromise = null
-      reject(err)
-    }
-  })
-
-  return pyodidePromise
-}
-
 const PythonBlockComponent = ({ node, updateAttributes, deleteNode }: PythonBlockComponentProps) => {
   const { code, output, error, showOutput, packages } = node.attrs
   const [isEditing, setIsEditing] = useState(!code)
@@ -71,8 +39,6 @@ const PythonBlockComponent = ({ node, updateAttributes, deleteNode }: PythonBloc
   const [showPackages, setShowPackages] = useState(false)
   const [packagesInput, setPackagesInput] = useState(packages || '')
   const [installingPackages, setInstallingPackages] = useState(false)
-  const pyodideRef = useRef<unknown>(null)
-  const installedPackagesRef = useRef<Set<string>>(new Set())
 
   const generateCode = useCallback(async () => {
     if (!aiPrompt.trim()) return
@@ -132,42 +98,6 @@ const PythonBlockComponent = ({ node, updateAttributes, deleteNode }: PythonBloc
     }
   }, [aiPrompt])
 
-  const installPackages = useCallback(async (pyodide: unknown, packageList: string[]) => {
-    if (packageList.length === 0) return
-
-    const py = pyodide as {
-      runPythonAsync: (code: string) => Promise<unknown>
-      loadPackage: (pkg: string | string[]) => Promise<void>
-    }
-
-    // Filter out already installed packages
-    const toInstall = packageList.filter(pkg => !installedPackagesRef.current.has(pkg))
-    if (toInstall.length === 0) return
-
-    setInstallingPackages(true)
-    setCurrentOutput(prev => prev + `Installing packages: ${toInstall.join(', ')}...\n`)
-
-    try {
-      // Load micropip first
-      await py.loadPackage('micropip')
-
-      // Install each package via micropip
-      for (const pkg of toInstall) {
-        await py.runPythonAsync(`
-import micropip
-await micropip.install('${pkg}')
-`)
-        installedPackagesRef.current.add(pkg)
-      }
-      setCurrentOutput(prev => prev + `Packages installed successfully.\n\n`)
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err)
-      setCurrentOutput(prev => prev + `Package installation warning: ${errorMessage}\n\n`)
-    } finally {
-      setInstallingPackages(false)
-    }
-  }, [])
-
   const runCode = useCallback(async () => {
     if (!input.trim()) return
 
@@ -177,49 +107,23 @@ await micropip.install('${pkg}')
     setPyodideLoading(true)
 
     try {
-      // Load Pyodide if not loaded
-      if (!pyodideRef.current) {
-        pyodideRef.current = await loadPyodide()
-      }
-      setPyodideLoading(false)
-
-      const pyodide = pyodideRef.current as {
-        runPythonAsync: (code: string) => Promise<unknown>
-        setStdout: (opts: { batched: (text: string) => void }) => void
-        setStderr: (opts: { batched: (text: string) => void }) => void
-        loadPackage: (pkg: string | string[]) => Promise<void>
-      }
-
-      // Install packages if specified
-      if (packagesInput.trim()) {
-        const packageList = packagesInput.split(/[,\s]+/).map(p => p.trim()).filter(Boolean)
-        await installPackages(pyodide, packageList)
-      }
-
-      // Capture stdout
-      let outputLines: string[] = []
-      pyodide.setStdout({
-        batched: (text: string) => {
-          outputLines.push(text)
-        }
-      })
-      pyodide.setStderr({
-        batched: (text: string) => {
-          outputLines.push(`[stderr] ${text}`)
+      // The code runs in a sandboxed iframe, never in this page. See lib/python-sandbox.ts.
+      const result = await runPythonSandboxed(input, parsePackageList(packagesInput), (status, detail) => {
+        setPyodideLoading(status === 'loading')
+        setInstallingPackages(status === 'installing')
+        if (status === 'installing' && detail) {
+          setCurrentOutput(`Installing packages: ${detail}...\n`)
         }
       })
 
-      // Run the code
-      const result = await pyodide.runPythonAsync(input)
-
-      // Combine output
-      let finalOutput = outputLines.join('')
-      if (result !== undefined && result !== null) {
-        finalOutput += (finalOutput ? '\n' : '') + `=> ${result}`
+      if (result.error) {
+        setCurrentOutput(result.output)
+        setCurrentError(result.error)
+        updateAttributes({ output: result.output, error: result.error, packages: packagesInput })
+      } else {
+        setCurrentOutput(result.output)
+        updateAttributes({ output: result.output, error: null, packages: packagesInput })
       }
-
-      setCurrentOutput(prev => prev + finalOutput)
-      updateAttributes({ output: finalOutput, error: null, packages: packagesInput })
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err)
       setCurrentError(errorMessage)
@@ -227,8 +131,9 @@ await micropip.install('${pkg}')
     } finally {
       setIsRunning(false)
       setPyodideLoading(false)
+      setInstallingPackages(false)
     }
-  }, [input, packagesInput, updateAttributes, installPackages])
+  }, [input, packagesInput, updateAttributes])
 
   const handleSave = () => {
     updateAttributes({ code: input })

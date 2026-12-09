@@ -71,6 +71,7 @@ Built apps land in `dist-electron/`. There are no prebuilt downloads yet.
 | `NEXT_PUBLIC_BASE_PATH` | No | empty | Serve under a sub-path. Set at build time |
 | `ALLOW_REGISTRATION` | No | `false` | Registration closes once the first account exists. Set `true` to keep it open |
 | `AI_ALLOWED_ENDPOINTS` | No | empty | Extra AI endpoints the server may call, comma separated |
+| `AI_KEY_SECRET` | No | falls back to `JWT_SECRET` | Encrypts saved AI provider keys. Changing it means re-entering those keys |
 
 ### Behind a reverse proxy
 
@@ -93,7 +94,7 @@ Grandpa Knows expects to sit behind a proxy that terminates TLS, such as Traefik
 
 ## API and MCP
 
-Create a key under Settings, API keys, then:
+Create a key under Settings, API keys (read and write, or read only), then:
 
 ```bash
 curl -H "Authorization: Bearer gk_sk_..." http://localhost:3847/api/v1/pages
@@ -105,9 +106,8 @@ The full reference is in [docs/API.md](docs/API.md). The MCP server lives in `mc
 
 Nothing, unless you use one of these:
 
-- **AI features** send your prompt and the selected text to the provider you configured.
-- **Python blocks** download Pyodide from `cdn.jsdelivr.net` the first time one runs.
-- **Fonts** are currently loaded from Google Fonts. This is being replaced with bundled fonts.
+- **AI features** send your prompt and the selected text to the provider you configured. Provider keys are stored encrypted on your server.
+- **Python blocks** download Pyodide from `cdn.jsdelivr.net` the first time one runs, inside a sandboxed frame.
 - **Bookmark and video blocks** load the sites you embed.
 
 ## Coming from Scrivenry

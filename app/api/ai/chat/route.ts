@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest } from '@/lib/auth'
 import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
+import { getStoredAIKey } from '@/lib/ai/keys'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -33,7 +34,10 @@ export async function POST(request: NextRequest) {
   try {
     const body: RequestBody = await request.json()
     const { messages, settings, maxTokens = 4096 } = body
-    const { provider, apiKey, endpoint, model } = settings
+    const { provider, apiKey: bodyKey, endpoint, model } = settings
+    // The key saved on the server wins. A key in the request is only a fallback for
+    // browsers that have not yet moved theirs across.
+    const apiKey = (await getStoredAIKey(user.id, provider)) || bodyKey
 
     if (!messages || messages.length === 0) {
       return NextResponse.json({ error: 'No messages provided' }, { status: 400 })

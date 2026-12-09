@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateApiKey } from '@/lib/api-key'
+import { validateApiKey, READ_ONLY_KEY_ERROR } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { notifications, apiKeys } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
@@ -76,6 +76,9 @@ export async function PATCH(
         { error: 'Unauthorized', message: 'Valid API key required' },
         { status: 401 }
       )
+    }
+    if (!auth.canWrite) {
+      return NextResponse.json(READ_ONLY_KEY_ERROR, { status: 403 })
     }
 
     const { id } = await params
@@ -180,6 +183,9 @@ export async function DELETE(
         { error: 'Unauthorized', message: 'Valid API key required' },
         { status: 401 }
       )
+    }
+    if (!auth.canWrite) {
+      return NextResponse.json(READ_ONLY_KEY_ERROR, { status: 403 })
     }
 
     const { id } = await params

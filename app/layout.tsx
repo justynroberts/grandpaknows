@@ -1,18 +1,12 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, Spline_Sans_Mono } from 'next/font/google'
+// Fonts are bundled with the app. Nothing is requested from a font CDN at
+// build time or in the browser.
+import '@fontsource-variable/schibsted-grotesk'
+import '@fontsource-variable/literata'
+import '@fontsource-variable/spline-sans-mono'
 import './globals.css'
 import { Providers } from '@/components/providers'
 import { ThemeProvider, themeScript } from '@/components/ThemeProvider'
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-})
-
-const splineSansMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  variable: '--font-spline-sans-mono',
-})
 
 export const metadata: Metadata = {
   title: 'Grandpa Knows',
@@ -29,7 +23,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${spaceGrotesk.variable} ${splineSansMono.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <Providers>
           <ThemeProvider>
             {children}

@@ -177,6 +177,15 @@ export const adminAuditLog = sqliteTable('admin_audit_log', {
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 })
 
+// AI provider keys, encrypted at rest. One row per user and provider.
+export const aiKeys = sqliteTable('ai_keys', {
+  id: text('id').primaryKey(), // `${userId}:${provider}`
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  provider: text('provider').notNull(),
+  ciphertext: text('ciphertext').notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+})
+
 // Types
 export type Workspace = typeof workspaces.$inferSelect
 export type NewWorkspace = typeof workspaces.$inferInsert

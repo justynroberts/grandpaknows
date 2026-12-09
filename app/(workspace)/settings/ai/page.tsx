@@ -84,16 +84,42 @@ export default function AISettingsPage() {
     },
   ]
 
+  // Which providers have a key saved on the server. The keys themselves never come back.
+  const [savedKeys, setSavedKeys] = useState<Record<string, boolean>>({})
+
   useEffect(() => {
-    const saved = localStorage.getItem('ai-settings')
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved)
-        setSettings(parsed)
-      } catch (e) {
-        console.error('Failed to load AI settings:', e)
+    async function load() {
+      let parsed: AISettings | null = null
+      const saved = localStorage.getItem('ai-settings')
+      if (saved) {
+        try {
+          parsed = JSON.parse(saved)
+        } catch (e) {
+          console.error('Failed to load AI settings:', e)
+        }
+      }
+
+      // Older versions kept the key in this browser. Move it to the server once, then drop it here.
+      if (parsed?.apiKey && (parsed.provider === 'anthropic' || parsed.provider === 'openai')) {
+        const res = await apiFetch('/api/ai/key', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: parsed.provider, apiKey: parsed.apiKey }),
+        })
+        if (res.ok) {
+          parsed = { ...parsed, apiKey: '' }
+          localStorage.setItem('ai-settings', JSON.stringify(parsed))
+        }
+      }
+      if (parsed) setSettings({ ...parsed, apiKey: '' })
+
+      const status = await apiFetch('/api/ai/key')
+      if (status.ok) {
+        const data = await status.json()
+        setSavedKeys(data.providers || {})
       }
     }
+    load()
   }, [])
 
   const currentProvider = providers.find(p => p.value === settings.provider)
@@ -153,10 +179,35 @@ export default function AISettingsPage() {
     setSaved(false)
   }
 
-  function saveSettings() {
-    localStorage.setItem('ai-settings', JSON.stringify(settings))
+  async function saveSettings() {
+    // The key goes to the server; everything else is a browser preference.
+    if (settings.apiKey && (settings.provider === 'anthropic' || settings.provider === 'openai')) {
+      const res = await apiFetch('/api/ai/key', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: settings.provider, apiKey: settings.apiKey }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setTestResult('error')
+        setTestMessage(data.error || 'Could not save the API key')
+        return
+      }
+      setSavedKeys(data.providers || {})
+    }
+    const withoutKey = { ...settings, apiKey: '' }
+    localStorage.setItem('ai-settings', JSON.stringify(withoutKey))
+    setSettings(withoutKey)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  async function removeSavedKey() {
+    const res = await apiFetch(`/api/ai/key?provider=${settings.provider}`, { method: 'DELETE' })
+    if (res.ok) {
+      const data = await res.json()
+      setSavedKeys(data.providers || {})
+    }
   }
 
   async function testConnection() {
@@ -236,13 +287,21 @@ export default function AISettingsPage() {
               setSettings({ ...settings, apiKey: e.target.value })
               setSaved(false)
             }}
-            placeholder={`Enter your ${currentProvider.label} API key`}
+            placeholder={savedKeys[settings.provider] ? 'A key is saved. Type a new one to replace it.' : `Enter your ${currentProvider.label} API key`}
             autoComplete="new-password"
             data-1p-ignore
             className="w-full px-4 py-3 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <p className="text-xs text-muted-foreground mt-1">
-            Your API key is kept in this browser and sent through this server to the provider with each request. It is not stored or logged on the server.
+            Saved keys are stored encrypted on this server and are never sent back to the browser.
+            {savedKeys[settings.provider] && (
+              <>
+                {' '}
+                <button type="button" onClick={removeSavedKey} className="underline hover:text-foreground">
+                  Remove the saved key
+                </button>
+              </>
+            )}
           </p>
         </form>
       )}

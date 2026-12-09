@@ -320,7 +320,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
           </div>
         ) : null}
 
-        <div className={`${contentWidth} mx-auto px-8 py-6 ${page.cover ? '-mt-16 relative z-10' : ''}`}>
+        <div className={`${contentWidth} mx-auto px-4 md:px-8 py-6 ${page.cover ? '-mt-16 relative z-10' : ''}`}>
           {/* Breadcrumb */}
           {breadcrumb.length > 0 && (
             <nav className="flex items-center gap-1 text-sm text-muted-foreground mb-4" data-testid="breadcrumb">
@@ -588,7 +588,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
 
             {/* Centered content */}
             <div className="flex-1 overflow-auto">
-              <div className={`${contentWidth} mx-auto px-8 py-16`}>
+              <div className={`${contentWidth} mx-auto px-4 md:px-8 py-16`}>
                 {/* Title */}
                 <div className="flex items-center gap-3 mb-8">
                   <span className="text-4xl">{page.icon || '📄'}</span>

@@ -13,12 +13,16 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [csrfToken, setCsrfToken] = useState<string>('')
+  const [registrationOpen, setRegistrationOpen] = useState(false)
 
   useEffect(() => {
     // Fetch CSRF token on mount
     apiFetch('/api/auth/csrf')
       .then(res => res.json())
-      .then(data => setCsrfToken(data.csrfToken))
+      .then(data => {
+        setCsrfToken(data.csrfToken)
+        setRegistrationOpen(data.registrationOpen === true)
+      })
       .catch(() => setError('Failed to initialize. Please refresh the page.'))
   }, [])
 
@@ -109,10 +113,16 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Do not have an account?{' '}
-          <Link href="/register" className="text-primary hover:underline">
-            Sign up
-          </Link>
+          {registrationOpen ? (
+            <>
+              Do not have an account?{' '}
+              <Link href="/register" className="text-primary hover:underline">
+                Sign up
+              </Link>
+            </>
+          ) : (
+            'Need an account? Ask whoever runs this instance.'
+          )}
         </p>
 
         <p className="mt-8 text-center text-xs text-muted-foreground/60">

@@ -1,6 +1,6 @@
 // MIT License - Copyright (c) fintonlabs.com
 import { NextRequest, NextResponse } from 'next/server'
-import { validateApiKey } from '@/lib/api-key'
+import { validateApiKey, READ_ONLY_KEY_ERROR } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { getPageForUser } from '@/lib/db/tenancy'
 import { pages, apiKeys } from '@/lib/db/schema'
@@ -23,6 +23,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         { error: 'Unauthorized', message: 'Valid API key required' },
         { status: 401 }
       )
+    }
+    if (!auth.canWrite) {
+      return NextResponse.json(READ_ONLY_KEY_ERROR, { status: 403 })
     }
 
     const { id } = await params

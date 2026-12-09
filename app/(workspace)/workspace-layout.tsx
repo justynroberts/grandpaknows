@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { Menu } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { SearchDialog } from '@/components/SearchDialog'
 import { WelcomeTour } from '@/components/WelcomeTour'
@@ -24,7 +26,21 @@ function WorkspaceContent({
 }: Omit<WorkspaceLayoutProps, 'pages'>) {
   const router = useRouter()
   const { pages, addPage, removePage, setPages } = usePages()
+  const pathname = usePathname()
   const [searchOpen, setSearchOpen] = useState(false)
+  // Under 768px the sidebar is a drawer. It closes whenever the route changes.
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  useEffect(() => {
+    setDrawerOpen(false)
+  }, [pathname])
+  useEffect(() => {
+    if (!drawerOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [drawerOpen])
   const [favorites, setFavorites] = useState<Page[]>([])
   const [showTour, setShowTour] = useState(false)
   const [notificationPanelOpen, setNotificationPanelOpen] = useState(false)
@@ -38,9 +54,11 @@ function WorkspaceContent({
         const res = await apiFetch('/api/user/tour')
         if (res.ok) {
           const data = await res.json()
-          if (!data.hasSeenTour) {
-            // Delay tour start to let page render
+          // The tour is for a first visit on a screen with room for it. It is
+          // marked as seen as soon as it is shown, so it never comes back.
+          if (!data.hasSeenTour && window.matchMedia('(min-width: 768px)').matches) {
             setTimeout(() => setShowTour(true), 1000)
+            apiFetch('/api/user/tour', { method: 'POST' }).catch(() => {})
           }
         }
       } catch (error) {
@@ -212,18 +230,45 @@ function WorkspaceContent({
 
   return (
     <div className="flex h-screen">
-      <Sidebar
-        pages={pages}
-        favorites={favorites}
-        workspaceName={workspaceName}
-        onCreatePage={handleCreatePage}
-        onDeletePage={handleDeletePage}
-        onDuplicatePage={handleDuplicatePage}
-        onReorderPages={handleReorderPages}
-        onMovePage={handleMovePage}
-        onSearch={() => setSearchOpen(true)}
-      />
-      <main className="flex-1 overflow-auto">
+      {/* Phone: a menu button and a dimmed backdrop for the drawer */}
+      <button
+        type="button"
+        onClick={() => setDrawerOpen(true)}
+        aria-label="Open navigation"
+        aria-expanded={drawerOpen}
+        className="md:hidden fixed top-3 left-3 z-40 flex h-11 w-11 items-center justify-center rounded-md border bg-card text-foreground"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+      {drawerOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-40 bg-black/50"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <div
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-transform duration-150 ease-out md:static md:z-auto md:max-w-none md:translate-x-0',
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
+      >
+        <Sidebar
+          pages={pages}
+          favorites={favorites}
+          workspaceName={workspaceName}
+          onCreatePage={handleCreatePage}
+          onDeletePage={handleDeletePage}
+          onDuplicatePage={handleDuplicatePage}
+          onReorderPages={handleReorderPages}
+          onMovePage={handleMovePage}
+          onSearch={() => {
+            setDrawerOpen(false)
+            setSearchOpen(true)
+          }}
+        />
+      </div>
+      <main className="flex-1 min-w-0 overflow-auto pt-14 md:pt-0">
         {children}
       </main>
 

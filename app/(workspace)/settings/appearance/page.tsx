@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 type Theme = 'light' | 'dark' | 'system' | 'sepia' | 'nord' | 'dracula' | 'solarized-dark' | 'solarized-light' | 'ocean' | 'forest' | 'rose' | 'midnight'
-type Font = 'inter' | 'merriweather' | 'source-sans' | 'roboto' | 'open-sans' | 'lato' | 'nunito' | 'poppins' | 'space-grotesk' | 'system'
+type Font = 'grotesk' | 'literata' | 'system'
 type ContentWidth = 'narrow' | 'medium' | 'wide' | 'full'
 
 interface ThemeOption {
@@ -35,7 +35,7 @@ interface ContentWidthOption {
 
 export default function AppearancePage() {
   const [theme, setTheme] = useState<Theme>('dark')
-  const [font, setFont] = useState<Font>('inter')
+  const [font, setFont] = useState<Font>('grotesk')
   const [contentWidth, setContentWidth] = useState<ContentWidth>('medium')
 
   useEffect(() => {
@@ -47,7 +47,8 @@ export default function AppearancePage() {
       applyThemeClass(savedTheme)
     }
     if (savedFont) {
-      setFont(savedFont)
+      const legacy = savedFont as string
+      setFont(legacy === 'literata' || legacy === 'merriweather' ? 'literata' : legacy === 'system' ? 'system' : 'grotesk')
       applyFontClass(savedFont)
     }
     if (savedWidth) {
@@ -72,7 +73,7 @@ export default function AppearancePage() {
   function applyFontClass(newFont: Font) {
     const body = document.body
     // Remove all font classes
-    body.classList.remove('font-inter', 'font-merriweather', 'font-source-sans', 'font-roboto', 'font-open-sans', 'font-lato', 'font-nunito', 'font-poppins', 'font-space-grotesk', 'font-system')
+    body.classList.remove('font-grotesk', 'font-literata', 'font-system')
     body.classList.add(`font-${newFont}`)
   }
 
@@ -118,16 +119,9 @@ export default function AppearancePage() {
   ]
 
   const fonts: FontOption[] = [
-    { value: 'inter', label: 'Inter', className: 'font-inter', sample: 'The quick brown fox jumps over the lazy dog' },
+    { value: 'grotesk', label: 'Schibsted Grotesk', className: 'font-grotesk', sample: 'The quick brown fox jumps over the lazy dog' },
+    { value: 'literata', label: 'Literata', className: 'font-literata', sample: 'The quick brown fox jumps over the lazy dog' },
     { value: 'system', label: 'System', className: 'font-system', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'merriweather', label: 'Merriweather', className: 'font-merriweather', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'source-sans', label: 'Source Sans', className: 'font-source-sans', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'roboto', label: 'Roboto', className: 'font-roboto', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'open-sans', label: 'Open Sans', className: 'font-open-sans', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'lato', label: 'Lato', className: 'font-lato', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'nunito', label: 'Nunito', className: 'font-nunito', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'poppins', label: 'Poppins', className: 'font-poppins', sample: 'The quick brown fox jumps over the lazy dog' },
-    { value: 'space-grotesk', label: 'Space Grotesk', className: 'font-space-grotesk', sample: 'The quick brown fox jumps over the lazy dog' },
   ]
 
   return (

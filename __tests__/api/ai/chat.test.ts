@@ -1,3 +1,9 @@
+const mockGetStoredAIKey = jest.fn()
+jest.mock('@/lib/ai/keys', () => ({ getStoredAIKey: (...args: unknown[]) => mockGetStoredAIKey(...args) }))
+beforeEach(() => {
+  mockGetStoredAIKey.mockResolvedValue(null)
+})
+
 const mockValidateRequest = jest.fn()
 jest.mock('@/lib/auth', () => ({ validateRequest: () => mockValidateRequest() }))
 beforeEach(() => {
@@ -25,6 +31,26 @@ describe('AI Chat API', () => {
       }) as never
     )
     expect(response.status).toBe(401)
+  })
+
+  it('should use the key saved on the server ahead of one sent by the browser', async () => {
+    mockGetStoredAIKey.mockResolvedValueOnce('server-side-key')
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ content: [{ type: 'text', text: 'hi' }], model: 'claude-sonnet-5-5', usage: { input_tokens: 1, output_tokens: 1 } }),
+    })
+    await POST(
+      new Request('http://localhost/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'hi' }],
+          settings: { provider: 'anthropic', apiKey: 'browser-key', endpoint: '', model: 'claude-sonnet-5-5' },
+        }),
+      }) as never
+    )
+    expect(mockGetStoredAIKey).toHaveBeenCalledWith('u1', 'anthropic')
+    expect(mockFetch.mock.calls[0][1].headers['x-api-key']).toBe('server-side-key')
   })
 
   const createRequest = (body: object) => {

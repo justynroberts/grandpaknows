@@ -9,7 +9,16 @@ import { and, eq } from 'drizzle-orm'
  * Keys are stored as SHA-256 hashes. Expired keys and keys that belong to a
  * deactivated account are refused.
  */
-export async function validateApiKey(request: NextRequest): Promise<{ userId: string } | null> {
+export type ApiKeyAuth = {
+  userId: string
+  /** False for read-only keys. Keys created before scopes existed have full access. */
+  canWrite: boolean
+}
+
+/** Scopes a key can hold. A key with no scopes recorded predates them and is treated as full access. */
+export const API_KEY_SCOPES = ['read', 'write'] as const
+
+export async function validateApiKey(request: NextRequest): Promise<ApiKeyAuth | null> {
   const authHeader = request.headers.get('Authorization')
   if (!authHeader?.startsWith('Bearer ')) {
     return null
@@ -44,5 +53,14 @@ export async function validateApiKey(request: NextRequest): Promise<{ userId: st
 
   await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, apiKey.id))
 
-  return { userId: apiKey.userId }
+  const scopes = Array.isArray(apiKey.scopes) ? apiKey.scopes : []
+  const canWrite = scopes.length === 0 || scopes.includes('write')
+
+  return { userId: apiKey.userId, canWrite }
+}
+
+/** The 403 body for a read-only key used on a write endpoint. */
+export const READ_ONLY_KEY_ERROR = {
+  error: 'Forbidden',
+  message: 'This API key is read-only',
 }

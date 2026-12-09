@@ -145,7 +145,7 @@ export function WelcomeTour({ onComplete }: WelcomeTourProps) {
   return (
     <>
       {/* Overlay */}
-      <div className="fixed inset-0 z-[9998] bg-black/60" onClick={handleSkip} />
+      <div className="fixed inset-0 z-[9998] pointer-events-none" aria-hidden="true" />
 
       {/* Highlight cutout */}
       {highlightRect && (
@@ -156,7 +156,7 @@ export function WelcomeTour({ onComplete }: WelcomeTourProps) {
             left: highlightRect.left - 4,
             width: highlightRect.width + 8,
             height: highlightRect.height + 8,
-            boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.6)',
+            boxShadow: '0 0 0 2px hsl(var(--ring))',
             borderRadius: '8px',
             border: '2px solid #8b5cf6'
           }}

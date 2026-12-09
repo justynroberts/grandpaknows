@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateApiKey } from '@/lib/api-key'
+import { validateApiKey, READ_ONLY_KEY_ERROR } from '@/lib/api-key'
 import { userHasWorkspaceAccess } from '@/lib/db/tenancy'
 import { db } from '@/lib/db'
 import { pages, apiKeys, notifications } from '@/lib/db/schema'
@@ -82,6 +82,9 @@ export async function POST(request: NextRequest) {
         { error: 'Unauthorized', message: 'Valid API key required' },
         { status: 401 }
       )
+    }
+    if (!auth.canWrite) {
+      return NextResponse.json(READ_ONLY_KEY_ERROR, { status: 403 })
     }
 
     const body = await request.json()

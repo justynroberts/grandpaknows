@@ -47,6 +47,11 @@ public/brand/          logo assets
 - Any server-side fetch to a user-supplied URL must go through an allowlist (see `lib/ai/endpoint.ts`).
 - URLs stored in page content are untrusted. Use `lib/safe-url.ts` before putting one in an `href`.
 - New API key routes use `validateApiKey` from `lib/api-key.ts`. Do not copy it into the route.
+- Every v1 handler that writes must refuse read-only keys (`auth.canWrite`).
+- AI provider keys live in `ai_keys`, encrypted (`lib/ai/keys.ts`). Never return one to the client or keep one in browser storage.
+- User code runs only in a sandboxed iframe (`lib/python-sandbox.ts`, `JavaScriptBlock.tsx`). Never evaluate it in the page.
+- Fonts come from the `@fontsource-variable` packages. No font or script CDN in the app shell.
+- Layout must work at 390px. Under 768px the sidebar is a drawer.
 - No hard-coded base path. Use `apiFetch` from `lib/api-client.ts`, which reads `NEXT_PUBLIC_BASE_PATH`.
 - SQLite runs in WAL mode. Deployments mount the data directory, not a single file.
 - Page content is TipTap JSON. Invalid escape sequences in stored JSON cause 500s on page load, so validate before writing content directly to the database.
@@ -54,4 +59,4 @@ public/brand/          logo assets
 
 ## Design direction
 
-Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata, Schibsted Grotesk, Spline Sans Mono, bundled with `next/font`. Icons: Phosphor. The current UI still uses the old shadcn tokens and Lucide; that is phase 2 and 3 of the spec.
+Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata, Schibsted Grotesk, Spline Sans Mono, bundled (done). Icons: Phosphor. The current UI still uses the old shadcn tokens, the 12 themes and Lucide; that is phase 2 and 3 of the spec.

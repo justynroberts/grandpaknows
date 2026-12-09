@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest } from '@/lib/auth'
 import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
+import { getStoredAIKey } from '@/lib/ai/keys'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -20,7 +21,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const settings: AISettings = await request.json()
-    const { provider, apiKey, endpoint, model } = settings
+    const { provider, apiKey: bodyKey, endpoint, model } = settings
+    // A key typed into the settings form is tested as given; otherwise the saved one is used.
+    const apiKey = bodyKey || (await getStoredAIKey(user.id, provider))
 
     if (provider === 'anthropic') {
       if (!apiKey) {

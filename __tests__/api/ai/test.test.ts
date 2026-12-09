@@ -1,3 +1,9 @@
+const mockGetStoredAIKey = jest.fn()
+jest.mock('@/lib/ai/keys', () => ({ getStoredAIKey: (...args: unknown[]) => mockGetStoredAIKey(...args) }))
+beforeEach(() => {
+  mockGetStoredAIKey.mockResolvedValue(null)
+})
+
 const mockValidateRequest = jest.fn()
 jest.mock('@/lib/auth', () => ({ validateRequest: () => mockValidateRequest() }))
 beforeEach(() => {

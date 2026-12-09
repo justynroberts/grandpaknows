@@ -15,6 +15,7 @@ import { apiFetch } from '@/lib/api-client'
 
 interface ApiKey {
   id: string
+  scopes?: string[]
   name: string
   prefix: string
   createdAt: string
@@ -27,6 +28,7 @@ export default function ApiKeysPage() {
   const [loading, setLoading] = useState(true)
   const [createOpen, setCreateOpen] = useState(false)
   const [newKeyName, setNewKeyName] = useState('')
+  const [newKeyAccess, setNewKeyAccess] = useState<'write' | 'read'>('write')
   const [newKey, setNewKey] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -53,7 +55,7 @@ export default function ApiKeysPage() {
       const res = await apiFetch('/api/api-keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newKeyName }),
+        body: JSON.stringify({ name: newKeyName, access: newKeyAccess }),
       })
 
       if (res.ok) {
@@ -141,6 +143,7 @@ export default function ApiKeysPage() {
                 <h3 className="font-medium">{key.name}</h3>
                 <p className="text-sm text-muted-foreground">
                   <code className="bg-muted px-1 rounded">{key.prefix}...</code>
+                  {key.scopes && key.scopes.length > 0 && !key.scopes.includes('write') && <> - Read only</>}
                   {' - '}
                   Created {new Date(key.createdAt).toLocaleDateString()}
                   {key.lastUsedAt && (
@@ -201,6 +204,18 @@ export default function ApiKeysPage() {
                   placeholder="e.g., Production API Key"
                 />
               </div>
+              <label className="block text-sm font-medium mt-4 mb-2" htmlFor="api-key-access">
+                Access
+              </label>
+              <select
+                id="api-key-access"
+                value={newKeyAccess}
+                onChange={(e) => setNewKeyAccess(e.target.value === 'read' ? 'read' : 'write')}
+                className="w-full px-3 py-2 rounded-md border bg-background text-sm"
+              >
+                <option value="write">Read and write</option>
+                <option value="read">Read only</option>
+              </select>
               <DialogFooter>
                 <Button variant="outline" onClick={handleCloseCreate}>
                   Cancel

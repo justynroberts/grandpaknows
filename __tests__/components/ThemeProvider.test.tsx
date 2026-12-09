@@ -153,16 +153,16 @@ describe('ThemeProvider', () => {
   })
 
   describe('font initialization', () => {
-    it('should apply default inter font when no font saved', () => {
+    it('should apply the default grotesk face when no font saved', () => {
       render(
         <ThemeProvider>
           <div>Content</div>
         </ThemeProvider>
       )
-      expect(document.body.classList.contains('font-inter')).toBe(true)
+      expect(document.body.classList.contains('font-grotesk')).toBe(true)
     })
 
-    it('should apply saved font', () => {
+    it('should map a retired serif choice onto Literata', () => {
       localStorageMock.getItem
         .mockReturnValueOnce(null) // theme
         .mockReturnValueOnce('merriweather') // font
@@ -172,7 +172,7 @@ describe('ThemeProvider', () => {
           <div>Content</div>
         </ThemeProvider>
       )
-      expect(document.body.classList.contains('font-merriweather')).toBe(true)
+      expect(document.body.classList.contains('font-literata')).toBe(true)
     })
   })
 
@@ -192,10 +192,10 @@ describe('ThemeProvider', () => {
     })
 
     it('should remove font classes before applying new font', () => {
-      document.body.classList.add('font-roboto')
+      document.body.classList.add('font-literata')
       localStorageMock.getItem
         .mockReturnValueOnce(null)
-        .mockReturnValueOnce('lato')
+        .mockReturnValueOnce('system')
 
       render(
         <ThemeProvider>
@@ -203,8 +203,8 @@ describe('ThemeProvider', () => {
         </ThemeProvider>
       )
 
-      expect(document.body.classList.contains('font-roboto')).toBe(false)
-      expect(document.body.classList.contains('font-lato')).toBe(true)
+      expect(document.body.classList.contains('font-literata')).toBe(false)
+      expect(document.body.classList.contains('font-system')).toBe(true)
     })
   })
 })

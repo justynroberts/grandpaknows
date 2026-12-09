@@ -3,7 +3,14 @@
 import { useEffect } from 'react'
 
 const THEME_CLASSES = ['dark', 'sepia', 'nord', 'dracula', 'solarized-dark', 'solarized-light', 'ocean', 'forest', 'rose', 'midnight']
-const FONT_CLASSES = ['font-inter', 'font-merriweather', 'font-source-sans', 'font-roboto', 'font-open-sans', 'font-lato', 'font-nunito', 'font-poppins', 'font-space-grotesk', 'font-system']
+const FONT_CLASSES = ['font-grotesk', 'font-literata', 'font-system']
+
+/** Font choices from before the picker was cut to three map onto what remains. */
+function normaliseFont(saved: string | null): string {
+  if (saved === 'literata' || saved === 'merriweather') return 'literata'
+  if (saved === 'system') return 'system'
+  return 'grotesk'
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -35,11 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Remove all font classes first
     FONT_CLASSES.forEach(cls => body.classList.remove(cls))
 
-    if (savedFont) {
-      body.classList.add(`font-${savedFont}`)
-    } else {
-      body.classList.add('font-inter')
-    }
+    body.classList.add(`font-${normaliseFont(savedFont)}`)
 
     // Listen for system theme changes if using system theme
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -83,9 +86,8 @@ export const themeScript = `
     }
 
     var font = localStorage.getItem('font');
-    if (font) {
-      document.body.classList.add('font-' + font);
-    }
+    var face = (font === 'literata' || font === 'merriweather') ? 'literata' : (font === 'system' ? 'system' : 'grotesk');
+    document.body.classList.add('font-' + face);
   } catch (e) {}
 })();
 `
