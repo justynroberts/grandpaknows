@@ -19,6 +19,11 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     const { id: pageId } = await params
 
+    const page = await getPageForUser(user.id, pageId)
+    if (!page) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
+
     // Get all page-tag associations for this page
     const pageTagLinks = await db.query.pageTags.findMany({
       where: eq(pageTags.pageId, pageId),
@@ -50,10 +55,23 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     }
 
     const { id: pageId } = await params
+
+    const page = await getPageForUser(user.id, pageId)
+    if (!page) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
     const { tagId } = await request.json()
 
     if (!tagId) {
       return NextResponse.json({ error: 'Tag ID required' }, { status: 400 })
+    }
+
+    // The tag must belong to the same workspace as the page.
+    const tag = await db.query.tags.findFirst({
+      where: and(eq(tags.id, tagId), eq(tags.workspaceId, page.workspaceId)),
+    })
+    if (!tag) {
+      return NextResponse.json({ error: 'Tag not found' }, { status: 404 })
     }
 
     // Check if already associated
@@ -90,6 +108,11 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     }
 
     const { id: pageId } = await params
+
+    const page = await getPageForUser(user.id, pageId)
+    if (!page) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
     const { tagId } = await request.json()
 
     if (!tagId) {

@@ -67,7 +67,7 @@ export default function LoginPage() {
         <div className="flex flex-col items-center justify-center mb-8">
           <div className="flex items-center">
             <FileText className="h-10 w-10 text-primary" />
-            <span className="ml-2 text-2xl font-bold">Scrivenry</span>
+            <span className="ml-2 text-2xl font-bold">Grandpa Knows</span>
           </div>
           <span className="text-sm text-muted-foreground mt-1">Knowledge. Free. Always.</span>
         </div>

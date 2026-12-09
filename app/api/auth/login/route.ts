@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
-import { verifyPassword, generateJWTSync, validateCSRFToken } from '@/lib/auth'
-import { checkRateLimit, LOGIN_LIMIT, getClientIP } from '@/lib/rate-limit'
+import { verifyPassword, generateJWTSync, validateCSRFToken, sessionVersion } from '@/lib/auth'
+import { checkRateLimit, LOGIN_LIMIT, LOGIN_ACCOUNT_LIMIT, getClientIP } from '@/lib/rate-limit'
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid request. Please refresh and try again.' }, { status: 403 })
     }
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 })
     }
 
@@ -40,11 +40,25 @@ export async function POST(request: Request) {
       where: eq(users.email, email.toLowerCase()),
     })
 
+    // A second limit keyed on the account, so rotating IP addresses does not
+    // give unlimited guesses against one email.
+    const accountCheck = checkRateLimit(`login-account:${String(email).toLowerCase()}`, LOGIN_ACCOUNT_LIMIT)
+    if (!accountCheck.allowed) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': Math.ceil(accountCheck.resetIn / 1000).toString() } }
+      )
+    }
+
     if (!user || !user.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
     }
 
-    const token = generateJWTSync({ userId: user.id, email: user.email })
+    if (user.isActive === false) {
+      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
+    }
+
+    const token = generateJWTSync({ userId: user.id, email: user.email, pv: sessionVersion(user.passwordHash) })
 
     // Create response with httpOnly cookie
     const response = NextResponse.json({ 
@@ -52,7 +66,8 @@ export async function POST(request: Request) {
       user: { id: user.id, email: user.email, name: user.name } 
     })
 
-    const isSecure = process.env.AUTH_SECURE_COOKIES === 'true' || process.env.NODE_ENV === 'production'
+    // Secure by default. Only an explicit AUTH_SECURE_COOKIES=false turns it off.
+    const isSecure = process.env.AUTH_SECURE_COOKIES !== 'false'
     
     response.cookies.set('auth-token', token, {
       httpOnly: true,

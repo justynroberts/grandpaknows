@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation'
 import { validateRequest } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { pages, workspaces } from '@/lib/db/schema'
-import { isNull } from 'drizzle-orm'
+import { pages } from '@/lib/db/schema'
+import { and, eq, isNull } from 'drizzle-orm'
+import { ensureWorkspaceForUser } from '@/lib/db/tenancy'
 import { WorkspaceLayout } from './workspace-layout'
 
 export default async function Layout({
@@ -16,14 +17,11 @@ export default async function Layout({
     redirect('/login')
   }
 
-  const workspace = await db.query.workspaces.findFirst()
-
-  if (!workspace) {
-    redirect('/login')
-  }
+  // Only this user's workspace and pages ever reach the client.
+  const workspace = await ensureWorkspaceForUser(user)
 
   const allPages = await db.query.pages.findMany({
-    where: isNull(pages.deletedAt),
+    where: and(isNull(pages.deletedAt), eq(pages.createdBy, user.id)),
     orderBy: (pages, { asc }) => [asc(pages.position)],
   })
 

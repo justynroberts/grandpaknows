@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props) {
   }
 
   return {
-    title: `${page.title} - Scrivenry`,
+    title: `${page.title} - Grandpa Knows`,
     description: `Shared page: ${page.title}`,
   }
 }

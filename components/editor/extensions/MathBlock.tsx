@@ -21,7 +21,15 @@ interface MathBlockComponentProps {
 function renderMath(expr: string): string {
   if (!expr) return ''
 
-  let result = expr
+  // The result is injected as HTML, so neutralise markup in the input first.
+  const escaped = expr
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+
+  let result = escaped
     // Fractions: \frac{a}{b} -> a/b
     .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
     // Superscript: x^2 or x^{2}

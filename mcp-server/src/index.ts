@@ -10,8 +10,16 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 // Configuration from environment variables
-const SCRIVENRY_URL = process.env.SCRIVENRY_URL || "http://localhost:3847";
-const SCRIVENRY_API_KEY = process.env.SCRIVENRY_API_KEY || "";
+// The SCRIVENRY_* names are read as a fallback for one release.
+const GRANDPA_URL =
+  process.env.GRANDPA_URL || process.env.SCRIVENRY_URL || "http://localhost:3847";
+const GRANDPA_API_KEY =
+  process.env.GRANDPA_API_KEY || process.env.SCRIVENRY_API_KEY || "";
+if (!process.env.GRANDPA_API_KEY && process.env.SCRIVENRY_API_KEY) {
+  console.error(
+    "SCRIVENRY_API_KEY is deprecated. Set GRANDPA_API_KEY and GRANDPA_URL instead."
+  );
+}
 
 interface ApiError {
   error: string;
@@ -159,17 +167,17 @@ async function apiRequest<T>(
   method: string = "GET",
   body?: unknown
 ): Promise<T> {
-  if (!SCRIVENRY_API_KEY) {
+  if (!GRANDPA_API_KEY) {
     throw new Error(
-      "SCRIVENRY_API_KEY environment variable is required. Create an API key in Scrivenry Settings > API Keys."
+      "GRANDPA_API_KEY environment variable is required. Create an API key in Grandpa Knows Settings > API Keys."
     );
   }
 
-  const url = `${SCRIVENRY_URL}/api/v1${endpoint}`;
+  const url = `${GRANDPA_URL}/api/v1${endpoint}`;
   const options: RequestInit = {
     method,
     headers: {
-      Authorization: `Bearer ${SCRIVENRY_API_KEY}`,
+      Authorization: `Bearer ${GRANDPA_API_KEY}`,
       "Content-Type": "application/json",
     },
   };
@@ -193,9 +201,9 @@ async function apiRequest<T>(
 const tools: Tool[] = [
   // Page tools
   {
-    name: "scrivenry_list_pages",
+    name: "grandpa_list_pages",
     description:
-      "List all pages in Scrivenry. Returns page titles, IDs, and metadata. Use this to browse available documents.",
+      "List all pages in Grandpa Knows. Returns page titles, IDs, and metadata. Use this to browse available documents.",
     inputSchema: {
       type: "object",
       properties: {
@@ -215,7 +223,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_get_page",
+    name: "grandpa_get_page",
     description:
       "Get a specific page by ID, including its full content. Use this to read document contents.",
     inputSchema: {
@@ -230,9 +238,9 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_create_page",
+    name: "grandpa_create_page",
     description:
-      "Create a new page/document in Scrivenry. Auto-organizes based on title prefix: PRD: → Projects, Arch:/ADR:/RFC: → Architecture, API:/Guide: → Documentation, Catalog:/Runbook: → Operations, Meeting:/Notes: → Notes. Icons are auto-assigned based on type.",
+      "Create a new page/document in Grandpa Knows. Auto-organizes based on title prefix: PRD: → Projects, Arch:/ADR:/RFC: → Architecture, API:/Guide: → Documentation, Catalog:/Runbook: → Operations, Meeting:/Notes: → Notes. Icons are auto-assigned based on type.",
     inputSchema: {
       type: "object",
       properties: {
@@ -261,7 +269,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_update_page",
+    name: "grandpa_update_page",
     description:
       "Update an existing page's title, icon, or content.",
     inputSchema: {
@@ -292,7 +300,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_search",
+    name: "grandpa_search",
     description:
       "Search for pages by title or content. Returns matching pages with highlights.",
     inputSchema: {
@@ -315,7 +323,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_delete_page",
+    name: "grandpa_delete_page",
     description:
       "Delete a page. By default performs a soft delete (moves to trash).",
     inputSchema: {
@@ -334,7 +342,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_move_page",
+    name: "grandpa_move_page",
     description:
       "Move a page to a new parent (organize into folders). Set parent_id to null to move to root.",
     inputSchema: {
@@ -354,7 +362,7 @@ const tools: Tool[] = [
   },
   // Notification tools
   {
-    name: "scrivenry_list_notifications",
+    name: "grandpa_list_notifications",
     description:
       "List notifications for the current user. Can filter by status (unread, read, snoozed, accepted, archived, active, all).",
     inputSchema: {
@@ -373,7 +381,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_get_notification",
+    name: "grandpa_get_notification",
     description:
       "Get a specific notification by ID.",
     inputSchema: {
@@ -388,7 +396,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_create_notification",
+    name: "grandpa_create_notification",
     description:
       "Create a new notification with optional rich content (images, videos, links).",
     inputSchema: {
@@ -435,7 +443,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_update_notification",
+    name: "grandpa_update_notification",
     description:
       "Update a notification's status. Actions: read, unread, snooze, accept, archive, unarchive.",
     inputSchema: {
@@ -459,7 +467,7 @@ const tools: Tool[] = [
     },
   },
   {
-    name: "scrivenry_delete_notification",
+    name: "grandpa_delete_notification",
     description:
       "Permanently delete a notification.",
     inputSchema: {
@@ -803,7 +811,7 @@ function formatNotification(n: Notification): string {
 // Create server
 const server = new Server(
   {
-    name: "scrivenry-mcp-server",
+    name: "grandpa-knows-mcp",
     version: "1.5.0",
   },
   {
@@ -825,7 +833,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       // Page tools
-      case "scrivenry_list_pages": {
+      case "grandpa_list_pages": {
         const params = new URLSearchParams();
         if (args?.workspace_id) params.set("workspace_id", String(args.workspace_id));
         if (args?.parent_id) params.set("parent_id", String(args.parent_id));
@@ -849,7 +857,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_get_page": {
+      case "grandpa_get_page": {
         if (!args?.page_id) {
           throw new Error("page_id is required");
         }
@@ -871,7 +879,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_create_page": {
+      case "grandpa_create_page": {
         if (!args?.title) {
           throw new Error("title is required");
         }
@@ -921,7 +929,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const result = await apiRequest<PageResponse>("/pages", "POST", body);
 
         const locationInfo = organizedUnder ? ` (filed under ${organizedUnder})` : '';
-        const pageUrl = `${SCRIVENRY_URL}/page/${result.page.id}`;
+        const pageUrl = `${GRANDPA_URL}/page/${result.page.id}`;
         return {
           content: [
             {
@@ -932,7 +940,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_update_page": {
+      case "grandpa_update_page": {
         if (!args?.page_id) {
           throw new Error("page_id is required");
         }
@@ -959,13 +967,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: `Updated page "${result.page.title}" (ID: ${result.page.id})\nURL: ${SCRIVENRY_URL}/page/${result.page.id}`,
+              text: `Updated page "${result.page.title}" (ID: ${result.page.id})\nURL: ${GRANDPA_URL}/page/${result.page.id}`,
             },
           ],
         };
       }
 
-      case "scrivenry_search": {
+      case "grandpa_search": {
         if (!args?.query) {
           throw new Error("query is required");
         }
@@ -996,7 +1004,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_delete_page": {
+      case "grandpa_delete_page": {
         if (!args?.page_id) {
           throw new Error("page_id is required");
         }
@@ -1017,7 +1025,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_move_page": {
+      case "grandpa_move_page": {
         if (!args?.page_id) {
           throw new Error("page_id is required");
         }
@@ -1037,14 +1045,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: `Moved page "${result.page.title}" ${destination}\nURL: ${SCRIVENRY_URL}/page/${result.page.id}`,
+              text: `Moved page "${result.page.title}" ${destination}\nURL: ${GRANDPA_URL}/page/${result.page.id}`,
             },
           ],
         };
       }
 
       // Notification tools
-      case "scrivenry_list_notifications": {
+      case "grandpa_list_notifications": {
         const params = new URLSearchParams();
         if (args?.status) params.set("status", String(args.status));
         if (args?.limit) params.set("limit", String(args.limit));
@@ -1073,7 +1081,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_get_notification": {
+      case "grandpa_get_notification": {
         if (!args?.notification_id) {
           throw new Error("notification_id is required");
         }
@@ -1093,7 +1101,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_create_notification": {
+      case "grandpa_create_notification": {
         if (!args?.title) {
           throw new Error("title is required");
         }
@@ -1122,7 +1130,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_update_notification": {
+      case "grandpa_update_notification": {
         if (!args?.notification_id) {
           throw new Error("notification_id is required");
         }
@@ -1151,7 +1159,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "scrivenry_delete_notification": {
+      case "grandpa_delete_notification": {
         if (!args?.notification_id) {
           throw new Error("notification_id is required");
         }
@@ -1187,7 +1195,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("Scrivenry MCP server v1.1.0 running on stdio");
+  console.error("Grandpa Knows MCP server v1.1.0 running on stdio");
 }
 
 main().catch((error) => {

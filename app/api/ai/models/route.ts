@@ -1,16 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateRequest } from '@/lib/auth'
+import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
-
-// GET handler to help with route registration
-export async function GET() {
-  return NextResponse.json({
-    status: 'ok',
-    endpoint: '/api/ai/models',
-    methods: ['POST']
-  })
-}
 
 interface OllamaModel {
   name: string
@@ -23,11 +16,16 @@ interface OllamaTagsResponse {
 }
 
 export async function POST(request: NextRequest) {
+  const { user } = await validateRequest()
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const { provider, endpoint } = await request.json()
 
     if (provider === 'ollama') {
-      const ollamaEndpoint = endpoint || 'http://localhost:11434'
+      const ollamaEndpoint = resolveAIEndpoint('ollama', endpoint)
 
       try {
         const response = await fetch(`${ollamaEndpoint}/api/tags`)
@@ -90,7 +88,7 @@ export async function POST(request: NextRequest) {
     console.error('Models fetch error:', error)
     return NextResponse.json(
       { success: false, error: error instanceof Error ? error.message : 'Failed to fetch models', models: [] },
-      { status: 500 }
+      { status: error instanceof AIEndpointError ? 400 : 500 }
     )
   }
 }

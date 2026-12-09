@@ -13,7 +13,7 @@ function formatBytes(bytes: number): string {
 
 function getDbSize(): string {
   try {
-    const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/scrivenry.db'
+    const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/grandpa.db'
     const stat = statSync(dbPath)
     return formatBytes(stat.size)
   } catch {

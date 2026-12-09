@@ -62,7 +62,7 @@ export function PublicPageView({ page }: PublicPageViewProps) {
             href="/"
             className="text-sm text-primary hover:underline flex items-center gap-1"
           >
-            Try Scrivenry
+            Try Grandpa Knows
             <ExternalLink className="h-3 w-3" />
           </Link>
         </div>
@@ -86,7 +86,7 @@ export function PublicPageView({ page }: PublicPageViewProps) {
           <p>
             Powered by{' '}
             <Link href="/" className="text-primary hover:underline">
-              Scrivenry
+              Grandpa Knows
             </Link>
             {' '}— Knowledge. Free. Always.
           </p>

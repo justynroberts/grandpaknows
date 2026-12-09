@@ -13,14 +13,14 @@ contextBridge.exposeInMainWorld('electron', {
 
   // Event listeners for menu actions
   onNewPage: (callback) => {
-    window.addEventListener('scrivenry:new-page', callback)
-    return () => window.removeEventListener('scrivenry:new-page', callback)
+    window.addEventListener('grandpa:new-page', callback)
+    return () => window.removeEventListener('grandpa:new-page', callback)
   },
   onShowShortcuts: (callback) => {
-    window.addEventListener('scrivenry:shortcuts', callback)
-    return () => window.removeEventListener('scrivenry:shortcuts', callback)
+    window.addEventListener('grandpa:shortcuts', callback)
+    return () => window.removeEventListener('grandpa:shortcuts', callback)
   }
 })
 
 // Log when preload script is ready
-console.log('Scrivenry preload script loaded')
+console.log('Grandpa Knows preload script loaded')

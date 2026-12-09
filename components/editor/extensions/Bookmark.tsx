@@ -1,6 +1,7 @@
 'use client'
 
 import { Node, mergeAttributes } from '@tiptap/core'
+import { safeLinkUrl } from '@/lib/safe-url'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
 import { Link2, ExternalLink, X } from 'lucide-react'
@@ -93,7 +94,7 @@ const BookmarkComponent = ({ node, updateAttributes, deleteNode }: BookmarkCompo
   return (
     <NodeViewWrapper>
       <a
-        href={url}
+        href={safeLinkUrl(url)}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-3 p-4 rounded-lg border border-border my-2 hover:bg-accent/30 transition-colors group"

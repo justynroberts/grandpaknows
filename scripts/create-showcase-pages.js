@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const { ulid } = require('ulid');
 
-const db = new Database('./data/scrivenry.db');
+const db = new Database('./data/grandpa.db');
 
 const USER_ID = '01KDGZAAMCREKR48K51P42HQ1V';
 const WORKSPACE_ID = '01KDGZAAMFWKFCQ9J61PGGVG6S';
@@ -15,7 +15,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Editor Blocks Showcase' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'This page demonstrates the various block types available in Scrivenry.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'This page demonstrates the various block types available in Grandpa Knows.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Text Formatting' }] },
         { type: 'paragraph', content: [
           { type: 'text', marks: [{ type: 'bold' }], text: 'Bold text' },
@@ -55,7 +55,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Charts and Diagrams' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry supports rich visualizations including Mermaid diagrams and Chart.js charts.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows supports rich visualizations including Mermaid diagrams and Chart.js charts.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Mermaid Diagram' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Create flowcharts, sequence diagrams, and more using Mermaid syntax:' }] },
         { type: 'mermaidBlock', attrs: { code: 'flowchart TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E' }},
@@ -94,7 +94,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Interactive Elements' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry includes various interactive blocks for rich content.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows includes various interactive blocks for rich content.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Rating Block' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Rate items with customizable star ratings:' }] },
         { type: 'ratingBlock', attrs: { rating: 4, maxRating: 5, label: 'Product Quality', size: 'md' }},
@@ -124,7 +124,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Code Execution' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry supports live code execution in the browser!' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows supports live code execution in the browser!' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'JavaScript Block' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Run JavaScript code directly in your notes:' }] },
         { type: 'javascriptBlock', attrs: {
@@ -153,7 +153,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Media and Embeds' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry supports various media types and embeds.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows supports various media types and embeds.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Image Block' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Upload and display images:' }] },
         { type: 'imageBlock' },

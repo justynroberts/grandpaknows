@@ -1,0 +1,57 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this is
+
+Grandpa Knows is a self-hosted knowledge base with a block editor: Next.js 15 (App Router), TipTap, SQLite through Drizzle. It was previously called Scrivenry. The product and design spec is the source of truth for the rename and the glass redesign.
+
+## Commands
+
+```bash
+npm install
+npm run db:init        # first run
+npm run dev            # http://localhost:3847
+npm run build
+npm test
+npm run db:generate    # create a migration after changing lib/db/schema.ts
+npm run db:migrate
+npm run electron:dev   # desktop app
+```
+
+`JWT_SECRET` must be set (see `.env.example`).
+
+## Layout
+
+```
+app/(auth)/            login, register
+app/(workspace)/       the signed-in app: pages, settings, trash, admin
+app/api/               internal API (session cookie)
+app/api/v1/            REST API (Bearer gk_sk_... keys)
+components/editor/     TipTap editor, slash menu, 24 block extensions
+components/ui/         Radix-based primitives
+lib/db/schema.ts       the only schema file
+lib/db/tenancy.ts      workspace ownership checks; use these in every route
+lib/auth.ts            sessions, bcrypt, CSRF
+mcp-server/            standalone MCP server over the REST API
+electron/              desktop wrapper
+public/brand/          logo assets
+```
+
+## Rules
+
+- Port is 3847 everywhere.
+- Every route that touches pages, tags, shares or exports must check workspace ownership through `lib/db/tenancy.ts`.
+- Never log request headers, cookies, request bodies or AI settings.
+- Server components query the database directly, so they need the same ownership checks as API routes. Never use `findFirst()` without a user filter.
+- Any server-side fetch to a user-supplied URL must go through an allowlist (see `lib/ai/endpoint.ts`).
+- URLs stored in page content are untrusted. Use `lib/safe-url.ts` before putting one in an `href`.
+- New API key routes use `validateApiKey` from `lib/api-key.ts`. Do not copy it into the route.
+- No hard-coded base path. Use `apiFetch` from `lib/api-client.ts`, which reads `NEXT_PUBLIC_BASE_PATH`.
+- SQLite runs in WAL mode. Deployments mount the data directory, not a single file.
+- Page content is TipTap JSON. Invalid escape sequences in stored JSON cause 500s on page load, so validate before writing content directly to the database.
+- Do not add host names, server paths or credentials to any file in this repo.
+
+## Design direction
+
+Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata, Schibsted Grotesk, Spline Sans Mono, bundled with `next/font`. Icons: Phosphor. The current UI still uses the old shadcn tokens and Lucide; that is phase 2 and 3 of the spec.

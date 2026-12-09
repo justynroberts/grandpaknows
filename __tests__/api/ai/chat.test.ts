@@ -1,4 +1,10 @@
-import { GET, POST } from '@/app/api/ai/chat/route'
+const mockValidateRequest = jest.fn()
+jest.mock('@/lib/auth', () => ({ validateRequest: () => mockValidateRequest() }))
+beforeEach(() => {
+  mockValidateRequest.mockResolvedValue({ user: { id: 'u1', email: 'a@test.com', isAdmin: false, isActive: true }, session: {} })
+})
+
+import { POST } from '@/app/api/ai/chat/route'
 
 // Mock fetch
 const mockFetch = jest.fn()
@@ -9,16 +15,16 @@ describe('AI Chat API', () => {
     jest.clearAllMocks()
   })
 
-  describe('GET handler', () => {
-    it('should return endpoint status', async () => {
-      const response = await GET()
-      const data = await response.json()
-
-      expect(response.status).toBe(200)
-      expect(data.status).toBe('ok')
-      expect(data.endpoint).toBe('/api/ai/chat')
-      expect(data.methods).toEqual(['POST'])
-    })
+  it('should refuse signed-out requests', async () => {
+    mockValidateRequest.mockResolvedValueOnce({ user: null, session: null })
+    const response = await POST(
+      new Request('http://localhost/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }], settings: { provider: 'ollama' } }),
+      }) as never
+    )
+    expect(response.status).toBe(401)
   })
 
   const createRequest = (body: object) => {

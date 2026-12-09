@@ -5,7 +5,7 @@ import path from 'path'
 import fs from 'fs'
 
 // ============================================================================
-// Workspace Isolation Tests — Scrivenry
+// Workspace Isolation Tests — Grandpa Knows
 // Tests that User A CANNOT access User B's workspaces or pages.
 // ============================================================================
 

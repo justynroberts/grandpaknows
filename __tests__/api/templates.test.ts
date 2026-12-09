@@ -1,3 +1,9 @@
+const mockValidateRequest = jest.fn()
+jest.mock('@/lib/auth', () => ({ validateRequest: () => mockValidateRequest() }))
+beforeEach(() => {
+  mockValidateRequest.mockResolvedValue({ user: { id: 'u1', email: 'a@test.com', isAdmin: false, isActive: true }, session: {} })
+})
+
 import { GET } from '@/app/api/templates/route'
 import { PAGE_TEMPLATES } from '@/lib/templates'
 
@@ -45,5 +51,13 @@ describe('GET /api/templates', () => {
     const response = await GET()
 
     expect(response.headers.get('content-type')).toContain('application/json')
+  })
+})
+
+describe('GET /api/templates without a session', () => {
+  it('should refuse signed-out requests', async () => {
+    mockValidateRequest.mockResolvedValueOnce({ user: null, session: null })
+    const response = await GET()
+    expect(response.status).toBe(401)
   })
 })

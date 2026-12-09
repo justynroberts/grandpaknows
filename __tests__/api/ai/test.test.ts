@@ -1,3 +1,9 @@
+const mockValidateRequest = jest.fn()
+jest.mock('@/lib/auth', () => ({ validateRequest: () => mockValidateRequest() }))
+beforeEach(() => {
+  mockValidateRequest.mockResolvedValue({ user: { id: 'u1', email: 'a@test.com', isAdmin: false, isActive: true }, session: {} })
+})
+
 import { POST } from '@/app/api/ai/test/route'
 
 // Mock fetch

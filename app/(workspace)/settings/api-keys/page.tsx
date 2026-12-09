@@ -123,7 +123,7 @@ export default function ApiKeysPage() {
           <Key className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
           <h2 className="text-lg font-medium mb-2">No API keys yet</h2>
           <p className="text-muted-foreground mb-4">
-            Create an API key to access Scrivenry programmatically
+            Create an API key to access Grandpa Knows programmatically
           </p>
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />

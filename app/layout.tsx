@@ -15,7 +15,7 @@ const splineSansMono = Spline_Sans_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Scrivenry',
+  title: 'Grandpa Knows',
   description: 'Knowledge. Free. Always. - Self-hosted documentation platform with block-based editing',
 }
 

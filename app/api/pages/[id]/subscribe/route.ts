@@ -3,6 +3,7 @@
 import { NextRequest } from 'next/server'
 import { validateRequest } from '@/lib/auth'
 import { pageEvents } from '@/lib/events'
+import { getPageForUser } from '@/lib/db/tenancy'
 
 interface RouteParams {
   params: Promise<{
@@ -17,6 +18,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   }
 
   const { id: pageId } = await params
+
+  if (!(await getPageForUser(user.id, pageId))) {
+    return new Response('Not found', { status: 404 })
+  }
 
   // Create a TransformStream for SSE
   const stream = new TransformStream()

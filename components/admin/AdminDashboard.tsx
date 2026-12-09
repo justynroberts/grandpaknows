@@ -73,7 +73,7 @@ export function AdminDashboard({ userId, userEmail }: AdminDashboardProps) {
               </div>
               <div>
                 <h1 className="text-base font-semibold text-foreground">Admin Panel</h1>
-                <p className="text-xs text-muted-foreground">Scrivenry</p>
+                <p className="text-xs text-muted-foreground">Grandpa Knows</p>
               </div>
             </div>
             <div className="text-xs text-muted-foreground">

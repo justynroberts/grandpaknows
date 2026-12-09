@@ -1,16 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateRequest } from '@/lib/auth'
+import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
-
-// GET handler to help with route registration
-export async function GET() {
-  return NextResponse.json({
-    status: 'ok',
-    endpoint: '/api/ai/test',
-    methods: ['POST']
-  })
-}
 
 interface AISettings {
   provider: 'anthropic' | 'ollama' | 'openai'
@@ -20,6 +13,11 @@ interface AISettings {
 }
 
 export async function POST(request: NextRequest) {
+  const { user } = await validateRequest()
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const settings: AISettings = await request.json()
     const { provider, apiKey, endpoint, model } = settings
@@ -29,7 +27,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'API key required' }, { status: 400 })
       }
 
-      const response = await fetch(`${endpoint || 'https://api.anthropic.com'}/v1/messages`, {
+      const response = await fetch(`${resolveAIEndpoint('anthropic', endpoint)}/v1/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -55,7 +53,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (provider === 'ollama') {
-      const ollamaEndpoint = endpoint || 'http://localhost:11434'
+      const ollamaEndpoint = resolveAIEndpoint('ollama', endpoint)
 
       // First check if Ollama is running
       try {
@@ -112,7 +110,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'API key required' }, { status: 400 })
       }
 
-      const response = await fetch(`${endpoint || 'https://api.openai.com'}/v1/chat/completions`, {
+      const response = await fetch(`${resolveAIEndpoint('openai', endpoint)}/v1/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -141,7 +139,7 @@ export async function POST(request: NextRequest) {
     console.error('AI test error:', error)
     return NextResponse.json(
       { success: false, error: error instanceof Error ? error.message : 'Test failed' },
-      { status: 500 }
+      { status: error instanceof AIEndpointError ? 400 : 500 }
     )
   }
 }

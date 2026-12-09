@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation'
 import { validateRequest } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { pages, workspaces } from '@/lib/db/schema'
-import { desc, isNull } from 'drizzle-orm'
+import { pages } from '@/lib/db/schema'
+import { and, desc, eq, isNull } from 'drizzle-orm'
+import { ensureWorkspaceForUser } from '@/lib/db/tenancy'
 
 export default async function HomePage() {
   const { user } = await validateRequest()
@@ -11,15 +12,10 @@ export default async function HomePage() {
     redirect('/login')
   }
 
-  // Get the first workspace and redirect to the first page
-  const workspace = await db.query.workspaces.findFirst()
-
-  if (!workspace) {
-    redirect('/login')
-  }
+  await ensureWorkspaceForUser(user)
 
   const firstPage = await db.query.pages.findFirst({
-    where: isNull(pages.deletedAt),
+    where: and(isNull(pages.deletedAt), eq(pages.createdBy, user.id)),
     orderBy: [desc(pages.createdAt)],
   })
 

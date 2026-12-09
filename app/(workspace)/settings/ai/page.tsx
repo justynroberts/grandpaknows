@@ -195,7 +195,7 @@ export default function AISettingsPage() {
         <h1 className="text-3xl font-bold">AI Settings</h1>
       </div>
       <p className="text-muted-foreground mb-8">
-        Configure AI providers to enable intelligent features throughout Scrivenry
+        Configure AI providers to enable intelligent features throughout Grandpa Knows
       </p>
 
       {/* Provider Selection */}

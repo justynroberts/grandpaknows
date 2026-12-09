@@ -3,7 +3,7 @@ import { validateRequest } from '@/lib/auth'
 import { AdminDashboard } from '@/components/admin/AdminDashboard'
 
 export const metadata = {
-  title: 'Admin Panel — Scrivenry',
+  title: 'Admin Panel — Grandpa Knows',
 }
 
 export default async function AdminPage() {

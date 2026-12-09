@@ -163,8 +163,8 @@ async function startServer() {
 
   // Set up environment for the server
   const dataPath = app.isPackaged
-    ? path.join(process.resourcesPath, 'data', 'scrivenry.db')
-    : path.join(appPath, 'data', 'scrivenry.db')
+    ? path.join(process.resourcesPath, 'data', 'grandpa.db')
+    : path.join(appPath, 'data', 'grandpa.db')
 
   console.log(`Database path: ${dataPath}`)
 
@@ -211,7 +211,7 @@ function createWindow() {
     height: savedState.height,
     minWidth: 800,
     minHeight: 600,
-    title: 'Scrivenry',
+    title: 'Grandpa Knows',
     backgroundColor: '#0a0a0a',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 15, y: 15 },
@@ -251,18 +251,36 @@ function createWindow() {
   mainWindow.on('resize', debouncedSave)
   mainWindow.on('move', debouncedSave)
 
+  const isAppUrl = (url) => {
+    try {
+      return new URL(url).origin === new URL(APP_URL).origin
+    } catch {
+      return false
+    }
+  }
+  const openExternally = (url) => {
+    try {
+      const { protocol } = new URL(url)
+      if (protocol === 'https:' || protocol === 'http:' || protocol === 'mailto:') {
+        shell.openExternal(url)
+      }
+    } catch {
+      // Not a URL; ignore.
+    }
+  }
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http://localhost') || url.startsWith(APP_URL)) {
+    if (isAppUrl(url)) {
       return { action: 'allow' }
     }
-    shell.openExternal(url)
+    openExternally(url)
     return { action: 'deny' }
   })
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(APP_URL) && !url.startsWith('http://localhost')) {
+    if (!isAppUrl(url)) {
       event.preventDefault()
-      shell.openExternal(url)
+      openExternally(url)
     }
   })
 
@@ -305,7 +323,7 @@ function createMenu() {
           click: () => {
             if (mainWindow) {
               mainWindow.webContents.executeJavaScript(`
-                window.dispatchEvent(new CustomEvent('scrivenry:new-page'))
+                window.dispatchEvent(new CustomEvent('grandpa:new-page'))
               `)
             }
           }
@@ -376,7 +394,7 @@ function createMenu() {
           click: () => {
             if (mainWindow) {
               mainWindow.webContents.executeJavaScript(`
-                window.dispatchEvent(new CustomEvent('scrivenry:shortcuts'))
+                window.dispatchEvent(new CustomEvent('grandpa:shortcuts'))
               `)
             }
           }
@@ -390,7 +408,7 @@ function createMenu() {
 }
 
 async function initialize() {
-  console.log(`Scrivenry starting in ${DEV_MODE ? 'development' : 'production'} mode...`)
+  console.log(`Grandpa Knows starting in ${DEV_MODE ? 'development' : 'production'} mode...`)
   console.log(`Resources path: ${getResourcesPath()}`)
 
   try {
@@ -407,7 +425,7 @@ async function initialize() {
 
   } catch (error) {
     console.error('Failed to initialize:', error)
-    dialog.showErrorBox('Startup Error', `Failed to start Scrivenry: ${error.message}`)
+    dialog.showErrorBox('Startup Error', `Failed to start Grandpa Knows: ${error.message}`)
     app.quit()
   }
 }
@@ -473,7 +491,7 @@ async function createBackup() {
 
     const { filePath } = await dialog.showSaveDialog(mainWindow, {
       title: 'Save Backup',
-      defaultPath: `scrivenry-backup-${new Date().toISOString().split('T')[0]}.json`,
+      defaultPath: `grandpa-backup-${new Date().toISOString().split('T')[0]}.json`,
       filters: [{ name: 'JSON Files', extensions: ['json'] }]
     })
 

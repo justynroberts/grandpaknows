@@ -1,15 +1,27 @@
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import * as schema from './schema'
-import { existsSync, mkdirSync } from 'fs'
-import { dirname } from 'path'
+import { existsSync, mkdirSync, renameSync } from 'fs'
+import { dirname, join } from 'path'
 
-const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/scrivenry.db'
+const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/grandpa.db'
 
 // Ensure data directory exists
 const dbDir = dirname(dbPath)
 if (!existsSync(dbDir)) {
   mkdirSync(dbDir, { recursive: true })
+}
+
+// One-time migration from the Scrivenry file name. The -wal and -shm files
+// move with the database so no recent writes are left behind.
+const legacyPath = join(dbDir, 'scrivenry.db')
+if (!existsSync(dbPath) && existsSync(legacyPath)) {
+  for (const suffix of ['', '-wal', '-shm']) {
+    if (existsSync(legacyPath + suffix)) {
+      renameSync(legacyPath + suffix, dbPath + suffix)
+    }
+  }
+  console.log(`Moved ${legacyPath} to ${dbPath}`)
 }
 
 const sqlite = new Database(dbPath)

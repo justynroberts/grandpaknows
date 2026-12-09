@@ -2,7 +2,7 @@
 
 /**
  * Universal API client for deployment-agnostic requests.
- * Works with basePath set (Traefik at /scrivenry) or without (standalone at root).
+ * Works with basePath set (behind a reverse proxy) or without (standalone at root).
  *
  * Uses NEXT_PUBLIC_BASE_PATH (inlined at build time via next.config.js env block)
  * because App Router does not expose basePath via __NEXT_DATA__.

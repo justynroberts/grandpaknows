@@ -3,11 +3,27 @@ import { users } from './db/schema'
 import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
-import { createHmac, randomBytes } from 'crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import bcrypt from 'bcryptjs'
 import { jwtSecret, csrfSecret } from './secrets'
 
-const BCRYPT_ROUNDS = 10
+const BCRYPT_ROUNDS = 12
+
+/** Constant-time string comparison, so signature checks leak no timing. */
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a)
+  const bb = Buffer.from(b)
+  return ab.length === bb.length && timingSafeEqual(ab, bb)
+}
+
+/**
+ * A short fingerprint of the password hash, carried in the session token.
+ * Changing or resetting a password changes the fingerprint, which signs out
+ * every existing session for that account.
+ */
+export function sessionVersion(passwordHash: string | null | undefined): string {
+  return createHash('sha256').update(passwordHash || '').digest('hex').slice(0, 16)
+}
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, BCRYPT_ROUNDS)
@@ -40,7 +56,7 @@ export function validateJWTSync(token: string): Record<string, any> | null {
   
   try {
     const signature = createHmac('sha256', secret).update(`${parts[0]}.${parts[1]}`).digest('base64url')
-    if (signature !== parts[2]) return null
+    if (!safeEqual(signature, parts[2])) return null
     
     const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString())
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null
@@ -69,7 +85,7 @@ export function validateCSRFToken(token: string): boolean {
   const data = `${timestamp}.${random}`
   const expectedSig = createHmac('sha256', csrfSecret()).update(data).digest('hex').slice(0, 16)
   
-  if (signature !== expectedSig) return false
+  if (!safeEqual(signature, expectedSig)) return false
   
   // Token valid for 1 hour
   const tokenTime = parseInt(timestamp, 36)
@@ -105,6 +121,13 @@ export const validateRequest = cache(async (): Promise<{ user: AuthUser | null; 
       where: eq(users.id, payload.userId),
     })
     if (!user) {
+      return { user: null, session: null }
+    }
+    // Deactivated accounts and sessions issued before a password change are refused.
+    if (user.isActive === false) {
+      return { user: null, session: null }
+    }
+    if (payload.pv !== sessionVersion(user.passwordHash)) {
       return { user: null, session: null }
     }
     return {

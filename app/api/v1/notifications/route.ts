@@ -1,42 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateApiKey } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { notifications, apiKeys } from '@/lib/db/schema'
 import { eq, and, desc, isNull, isNotNull, lte } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { createHash } from 'crypto'
 
-// API Key validation
-async function validateApiKey(request: NextRequest): Promise<{ userId: string } | null> {
-  const authHeader = request.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    return null
-  }
-
-  const token = authHeader.slice(7)
-  const prefix = token.slice(0, 8)
-  const keyHash = createHash('sha256').update(token).digest('hex')
-
-  const apiKey = await db.query.apiKeys.findFirst({
-    where: and(eq(apiKeys.prefix, prefix), eq(apiKeys.keyHash, keyHash)),
-  })
-
-  if (!apiKey) {
-    return null
-  }
-
-  // Check expiration
-  if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
-    return null
-  }
-
-  // Update last used
-  await db
-    .update(apiKeys)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(apiKeys.id, apiKey.id))
-
-  return { userId: apiKey.userId }
-}
 
 // GET - List notifications
 export async function GET(request: NextRequest) {

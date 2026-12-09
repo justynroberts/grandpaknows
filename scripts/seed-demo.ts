@@ -2,7 +2,7 @@ import Database from 'better-sqlite3'
 import { ulid } from 'ulid'
 import * as crypto from 'crypto'
 
-const db = new Database('./data/scrivenry.db')
+const db = new Database('./data/grandpa.db')
 
 // Create demo user with password "demo123"
 const userId = ulid()
@@ -12,10 +12,10 @@ const passwordHash = `${salt.toString('hex')}:${hash.toString('hex')}`
 
 db.prepare(`
   INSERT INTO users (id, email, name, password_hash, created_at, updated_at)
-  VALUES (?, 'demo@scrivenry.local', 'Demo User', ?, strftime('%s','now') * 1000, strftime('%s','now') * 1000)
+  VALUES (?, 'demo@grandpaknows.local', 'Demo User', ?, strftime('%s','now') * 1000, strftime('%s','now') * 1000)
 `).run(userId, passwordHash)
 
-console.log('Created demo user: demo@scrivenry.local / demo123')
+console.log('Created demo user: demo@grandpaknows.local / demo123')
 
 // Create workspace
 const workspaceId = ulid()
@@ -35,7 +35,7 @@ db.prepare(`
   type: 'doc',
   content: [
     { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Showcase' }] },
-    { type: 'paragraph', content: [{ type: 'text', text: 'Explore the features of Scrivenry through these demo pages. Each page demonstrates different capabilities of the editor.' }] },
+    { type: 'paragraph', content: [{ type: 'text', text: 'Explore the features of Grandpa Knows through these demo pages. Each page demonstrates different capabilities of the editor.' }] },
     { type: 'callout', attrs: { emoji: '👇' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Click on any page in the sidebar to explore its features.' }] }] }
   ]
 }), userId, userId)
@@ -45,14 +45,14 @@ console.log('Created: Showcase (parent)')
 // Comprehensive showcase child pages
 const showcasePages = [
   {
-    title: 'Welcome to Scrivenry',
+    title: 'Welcome to Grandpa Knows',
     icon: '👋',
     cover: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
     content: {
       type: 'doc',
       content: [
-        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome to Scrivenry' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry is a powerful, self-hosted documentation platform with a block-based editor. ' }, { type: 'text', marks: [{ type: 'bold' }], text: 'Knowledge. Free. Always.' }] },
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome to Grandpa Knows' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows is a powerful, self-hosted documentation platform with a block-based editor. ' }, { type: 'text', marks: [{ type: 'bold' }], text: 'Knowledge. Free. Always.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Getting Started' }] },
         { type: 'callout', attrs: { emoji: '💡' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Type / anywhere in the editor to see all available block types.' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Key Features' }] },
@@ -105,7 +105,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Editor Blocks' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry supports a wide variety of block types. Type ' }, { type: 'text', marks: [{ type: 'code' }], text: '/' }, { type: 'text', text: ' to insert any of these.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows supports a wide variety of block types. Type ' }, { type: 'text', marks: [{ type: 'code' }], text: '/' }, { type: 'text', text: ' to insert any of these.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Text Formatting' }] },
         { type: 'paragraph', content: [
           { type: 'text', text: 'You can format text as ' },
@@ -155,7 +155,7 @@ const showcasePages = [
         { type: 'blockquote', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'The only way to do great work is to love what you do. If you haven\'t found it yet, keep looking. Don\'t settle.' }] }, { type: 'paragraph', content: [{ type: 'text', text: '— Steve Jobs' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Code Blocks' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'JavaScript:' }] },
-        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'function greet(name) {\n  console.log(`Hello, ${name}!`);\n  return `Welcome to Scrivenry`;\n}\n\ngreet(\'World\');' }]},
+        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'function greet(name) {\n  console.log(`Hello, ${name}!`);\n  return `Welcome to Grandpa Knows`;\n}\n\ngreet(\'World\');' }]},
         { type: 'paragraph', content: [{ type: 'text', text: 'Python:' }] },
         { type: 'codeBlock', attrs: { language: 'python' }, content: [{ type: 'text', text: 'def fibonacci(n):\n    """Generate Fibonacci sequence up to n terms."""\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\nprint(list(fibonacci(10)))' }]},
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Divider' }] },
@@ -233,7 +233,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'API Examples' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry provides a REST API for programmatic access to your pages.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows provides a REST API for programmatic access to your pages.' }] },
         { type: 'callout', attrs: { emoji: '🔑' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Generate an API key in Settings > API Keys to authenticate requests.' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Authentication' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Include your API key in the Authorization header:' }] },
@@ -292,7 +292,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Interactive Blocks' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry includes various interactive blocks for rich, dynamic content.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows includes various interactive blocks for rich, dynamic content.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Toggle Blocks' }] },
         { type: 'callout', attrs: { emoji: '📁' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Use toggle blocks to hide/show content. Great for FAQs and collapsible sections.' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Progress Tracking' }] },
@@ -335,4 +335,4 @@ showcasePages.forEach((page, index) => {
 
 db.close()
 console.log('\n✓ Demo setup complete!')
-console.log('\nLogin: demo@scrivenry.local / demo123')
+console.log('\nLogin: demo@grandpaknows.local / demo123')

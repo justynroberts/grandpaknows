@@ -185,7 +185,7 @@ const endpoints: { category: string; items: Endpoint[] }[] = [
     {
       "id": "01KDGZCSHCPVSXXH41V6FS3Y84",
       "title": "Getting Started",
-      "snippet": "Welcome to Scrivenry...",
+      "snippet": "Welcome to Grandpa Knows...",
       "score": 0.98
     }
   ]
@@ -509,7 +509,7 @@ export default function APIDocsPage() {
         <h1 className="text-3xl font-bold">API Documentation</h1>
       </div>
       <p className="text-muted-foreground mb-8">
-        Programmatic access to your Scrivenry workspace
+        Programmatic access to your Grandpa Knows workspace
       </p>
 
       {/* Authentication */}

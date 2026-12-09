@@ -2,7 +2,7 @@ import Database from 'better-sqlite3'
 import { ulid } from 'ulid'
 import path from 'path'
 
-const dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data', 'scrivenry.db')
+const dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data', 'grandpa.db')
 console.log(`Opening database at: ${dbPath}`)
 
 const db = new Database(dbPath)

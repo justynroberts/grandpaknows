@@ -5,7 +5,7 @@ import * as schema from './schema'
 import { existsSync, mkdirSync } from 'fs'
 import { dirname } from 'path'
 
-const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/scrivenry.db'
+const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './data/grandpa.db'
 
 // Ensure data directory exists
 const dbDir = dirname(dbPath)

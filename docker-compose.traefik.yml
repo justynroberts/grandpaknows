@@ -1,0 +1,20 @@
+# Example: serve under a sub-path behind Traefik.
+# Build with the same path:  docker compose build --build-arg NEXT_PUBLIC_BASE_PATH=/notes
+# Run with:  docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+services:
+  grandpa-knows:
+    ports: !reset []
+    expose:
+      - "3847"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grandpa-knows.rule=PathPrefix(`/notes`)"
+      - "traefik.http.routers.grandpa-knows.entrypoints=websecure"
+      - "traefik.http.routers.grandpa-knows.tls=true"
+      - "traefik.http.services.grandpa-knows.loadbalancer.server.port=3847"
+    networks:
+      - traefik-net
+
+networks:
+  traefik-net:
+    external: true

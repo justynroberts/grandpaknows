@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { pages, favorites, pageTags, tags } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { validateRequest } from '@/lib/auth'
+import { getPageForUser } from '@/lib/db/tenancy'
 import { PageEditor } from './page-editor'
 
 interface PageProps {
@@ -16,9 +17,12 @@ export default async function Page({ params }: PageProps) {
     const { pageId } = await params
     const { user } = await validateRequest()
 
-    const page = await db.query.pages.findFirst({
-      where: eq(pages.id, pageId),
-    })
+    if (!user) {
+      notFound()
+    }
+
+    // Ownership check: another user's page is indistinguishable from a missing one.
+    const page = await getPageForUser(user.id, pageId)
 
     if (!page || page.deletedAt) {
       notFound()
@@ -54,9 +58,7 @@ export default async function Page({ params }: PageProps) {
   let currentPage = page
 
   while (currentPage.parentId) {
-    const parent = await db.query.pages.findFirst({
-      where: eq(pages.id, currentPage.parentId),
-    })
+    const parent = await getPageForUser(user.id, currentPage.parentId)
     if (parent) {
       breadcrumb.unshift({ id: parent.id, title: parent.title })
       currentPage = parent

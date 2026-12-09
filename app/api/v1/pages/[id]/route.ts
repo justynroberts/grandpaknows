@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateApiKey } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { pages, apiKeys } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
@@ -12,35 +13,6 @@ interface RouteParams {
   }>
 }
 
-async function validateApiKey(request: NextRequest): Promise<{ userId: string } | null> {
-  const authHeader = request.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    return null
-  }
-
-  const token = authHeader.slice(7)
-  const prefix = token.slice(0, 8)
-  const keyHash = createHash('sha256').update(token).digest('hex')
-
-  const apiKey = await db.query.apiKeys.findFirst({
-    where: and(eq(apiKeys.prefix, prefix), eq(apiKeys.keyHash, keyHash)),
-  })
-
-  if (!apiKey) {
-    return null
-  }
-
-  if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
-    return null
-  }
-
-  await db
-    .update(apiKeys)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(apiKeys.id, apiKey.id))
-
-  return { userId: apiKey.userId }
-}
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
@@ -218,9 +190,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const searchParams = request.nextUrl.searchParams
     const permanent = searchParams.get('permanent') === 'true'
 
-    const page = await db.query.pages.findFirst({
-      where: eq(pages.id, id),
-    })
+    // Only the owner's pages. Without this any valid key could delete any page.
+    const page = await getPageForUser(auth.userId, id)
 
     if (!page) {
       return NextResponse.json(

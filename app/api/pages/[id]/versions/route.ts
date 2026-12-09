@@ -18,6 +18,10 @@ export async function GET(
 
     const { id } = await params
 
+    if (!(await getPageForUser(user.id, id))) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
+
     const versions = await db.query.pageVersions.findMany({
       where: eq(pageVersions.pageId, id),
       orderBy: [desc(pageVersions.createdAt)],

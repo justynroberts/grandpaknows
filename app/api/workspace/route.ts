@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { workspaces } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { getDefaultWorkspaceForUser } from '@/lib/db/tenancy'
+import { getDefaultWorkspaceForUser, ensureWorkspaceForUser } from '@/lib/db/tenancy'
 
 // GET - Get the user's workspace
 export async function GET() {
@@ -14,27 +14,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // TENANT ISOLATION: only return user's own workspace
-    const workspace = await getDefaultWorkspaceForUser(user.id)
-
-    if (!workspace) {
-      // Auto-create a workspace for this user if none exists
-      const wsId = ulid()
-      const now = new Date()
-      const emailPrefix = user.email.split('@')[0].replace(/[^a-z0-9]/gi, '-').toLowerCase()
-      const slug = `workspace-${emailPrefix}-${wsId.slice(-6).toLowerCase()}`
-
-      const [newWorkspace] = await db.insert(workspaces).values({
-        id: wsId,
-        name: `${user.name || user.email.split('@')[0]}'s Workspace`,
-        slug,
-        ownerId: user.id,
-        createdAt: now,
-        updatedAt: now,
-      }).returning()
-
-      return NextResponse.json(newWorkspace)
-    }
+    const workspace = await ensureWorkspaceForUser(user)
 
     return NextResponse.json(workspace)
   } catch (error) {

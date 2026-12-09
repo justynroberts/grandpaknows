@@ -17,7 +17,7 @@ const { randomUUID } = require('crypto')
 const { existsSync, mkdirSync, readdirSync, readFileSync } = require('fs')
 const { dirname, join } = require('path')
 
-const dbPath = (process.env.DATABASE_URL || 'file:./data/scrivenry.db').replace(/^file:/, '')
+const dbPath = (process.env.DATABASE_URL || 'file:./data/grandpa.db').replace(/^file:/, '')
 const dbDir = dirname(dbPath)
 if (dbDir && !existsSync(dbDir)) mkdirSync(dbDir, { recursive: true })
 
@@ -64,6 +64,29 @@ for (const [name, type] of Object.entries(ensure)) {
     console.log(`[bootstrap] added users.${name}`)
   }
 }
+
+// Workspace ownership is the tenancy boundary. The column post-dates the
+// shipped migrations, so add it here; workspaces from before it existed are
+// assigned to the oldest account.
+const workspaceColumns = db.prepare('PRAGMA table_info(workspaces)').all().map((c) => c.name)
+if (!workspaceColumns.includes('owner_id')) {
+  db.exec('ALTER TABLE workspaces ADD COLUMN owner_id TEXT REFERENCES users(id)')
+  const firstUser = db.prepare('SELECT id FROM users ORDER BY created_at ASC LIMIT 1').get()
+  if (firstUser) {
+    db.prepare('UPDATE workspaces SET owner_id = ? WHERE owner_id IS NULL').run(firstUser.id)
+  }
+  console.log('[bootstrap] added workspaces.owner_id')
+}
+
+db.exec(`CREATE TABLE IF NOT EXISTS admin_audit_log (
+  id TEXT PRIMARY KEY NOT NULL,
+  admin_id TEXT NOT NULL REFERENCES users(id),
+  action TEXT NOT NULL,
+  target_type TEXT,
+  target_id TEXT,
+  details TEXT,
+  created_at INTEGER NOT NULL
+)`)
 
 db.pragma('foreign_keys = ON')
 

@@ -1,125 +1,123 @@
-# Scrivenry
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/lockup-dark.svg">
+    <img src="public/brand/lockup-light.svg" alt="Grandpa Knows" height="56">
+  </picture>
+</p>
 
-**Your notes. Your data. Your control.**
+**Put it somewhere safe. Grandpa knows where.**
 
-Scrivenry is a self-hosted documentation platform with a block-based editor. All your data stays on your machine - no cloud, no subscriptions, no tracking.
+Grandpa Knows is a self-hosted knowledge base with a block editor. Your pages live in one SQLite file on a machine you control. No cloud account, no subscription, no tracking.
 
-## Download
+It was previously called Scrivenry.
 
-Download the latest version for your platform:
+## What it does
 
-| Platform | Download |
-|----------|----------|
-| macOS (Apple Silicon) | [Scrivenry-0.1.2-arm64.dmg](https://github.com/justynroberts/scrivenry/releases/latest) |
-| Windows | Coming soon |
-| Linux | Coming soon |
+- **Block editor.** Type `/` for headings, lists, tables, callouts, toggles, columns, code, charts, Mermaid diagrams, kanban boards, calendars, timelines and more.
+- **Nested pages** to any depth, with drag to reorder, tags, favourites and trash.
+- **Runnable code blocks** for JavaScript and Python (Python runs in the browser through Pyodide).
+- **AI writing help** with your own Anthropic, OpenAI or Ollama setup. Optional.
+- **Sharing** by public link, and export to Markdown or HTML.
+- **REST API and MCP server** so scripts and AI clients can read and write pages.
+- **Admin panel** with user management and an audit log.
 
-The macOS release is **code-signed and notarized** by Apple - no security warnings when installing.
+## Run it
 
-Or visit the [Releases page](https://github.com/justynroberts/scrivenry/releases) for all versions.
+You need a `JWT_SECRET`. The app refuses to start without one.
 
-## Features
+```bash
+openssl rand -base64 32
+```
 
-- **Block-based Editor** - Type `/` to insert headings, lists, code blocks, tables, charts, and more
-- **Nested Pages** - Organize your content with unlimited page hierarchy
-- **Executable Python Blocks** - Run Python code directly in your documents with package support (NumPy, Pandas, etc.)
-- **Animated Covers** - 21 beautiful animated backgrounds for your pages
-- **Dark Mode** - Easy on the eyes, always
-- **Local Storage** - All data stored in SQLite on your machine
-- **Keyboard Shortcuts** - `Cmd+K` search, `Cmd+/` shortcuts, `Cmd+.` zen mode
-- **Export** - Export pages as Markdown or HTML
-- **Tags & Favorites** - Organize and quickly access your pages
-- **Window State** - Remembers your window position, size, and zoom level
+### Docker
 
-## Getting Started
+```bash
+git clone https://github.com/justynroberts/grandpaknows.git
+cd grandpaknows
+echo "JWT_SECRET=<paste the value>" > .env
+docker compose up -d --build
+```
 
-1. **Download** the app for your platform from the links above
-2. **Install** by opening the downloaded file
-   - macOS: Open the `.dmg` and drag Scrivenry to Applications
-   - Windows: Run the installer
-   - Linux: Make the AppImage executable or install the `.deb`
-3. **Launch** Scrivenry and create your account (stored locally)
-4. **Start writing** - your first page is ready
+Open http://localhost:3847 and register the first account. It becomes the admin, and registration then closes. Add more people from the admin panel, or set `ALLOW_REGISTRATION=true`. Data is kept in `./data`.
 
-## Editor Basics
+Mount the whole data directory, never a single file. SQLite keeps `-wal` and `-shm` files beside the database, and they have to persist too.
 
-| Action | How |
-|--------|-----|
-| Insert block | Type `/` then select a block type |
-| Bold text | `Cmd+B` or `**text**` |
-| Italic text | `Cmd+I` or `*text*` |
-| Code | `` `code` `` |
-| Link | `Cmd+K` while text selected |
+### From source
+
+```bash
+npm install
+cp .env.example .env    # then set JWT_SECRET and DATABASE_URL="file:./data/grandpa.db"
+npm run db:init
+npm run dev             # http://localhost:3847
+```
+
+### Desktop app
+
+```bash
+npm run electron:build:mac     # or :win, :linux
+```
+
+Built apps land in `dist-electron/`. There are no prebuilt downloads yet.
+
+## Configuration
+
+| Variable | Required | Default | Purpose |
+|----------|----------|---------|---------|
+| `JWT_SECRET` | Yes | none | Signs the session token. At least 32 characters |
+| `DATABASE_URL` | No | `file:./data/grandpa.db` | SQLite path |
+| `AUTH_SECURE_COOKIES` | No | `true` | Set `false` only for plain-HTTP local use |
+| `CSRF_SECRET` | No | falls back to `JWT_SECRET` | Signs CSRF tokens |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | No | none | Creates the first admin on startup when both are set |
+| `NEXT_PUBLIC_BASE_PATH` | No | empty | Serve under a sub-path. Set at build time |
+| `ALLOW_REGISTRATION` | No | `false` | Registration closes once the first account exists. Set `true` to keep it open |
+| `AI_ALLOWED_ENDPOINTS` | No | empty | Extra AI endpoints the server may call, comma separated |
+
+### Behind a reverse proxy
+
+Grandpa Knows expects to sit behind a proxy that terminates TLS, such as Traefik on Coolify.
+
+- Do not publish port 3847 to the internet. Let the proxy reach it over the internal network. Rate limiting trusts the `X-Forwarded-For` header the proxy sets.
+- The proxy must pass the original `Host` (or `X-Forwarded-Host`). Requests that change data are refused unless their `Origin` matches it.
+- Leave `AUTH_SECURE_COOKIES` at `true`.
+- The container runs as the unprivileged `node` user (uid 1000). A bind-mounted data directory must be writable by that uid; a named volume needs nothing.
+- For a sub-path, see `docker-compose.traefik.yml`.
+
+## Keyboard
+
+| Action | Keys |
+|--------|------|
+| Insert a block | `/` |
 | Search | `Cmd+K` |
+| Shortcuts | `Cmd+/` |
 | Zen mode | `Cmd+.` |
 
-### Block Types
+## API and MCP
 
-- Headings (H1, H2, H3)
-- Bullet and numbered lists
-- Task lists with checkboxes
-- Code blocks with syntax highlighting
-- Executable Python blocks with package installation
-- Tables
-- Blockquotes
-- Callouts
-- Dividers
-- Mermaid diagrams
-- Charts
-- Timelines
-- Ratings
-
-## Screenshots
-
-*Coming soon*
-
-## Running from Source
-
-For developers who want to run from source:
+Create a key under Settings, API keys, then:
 
 ```bash
-# Clone the repository
-git clone https://github.com/justynroberts/scrivenry.git
-cd scrivenry
-
-# Install dependencies
-npm install
-
-# Initialize the database
-npm run db:init
-
-# Start the development server
-npm run dev
-
-# Or run as desktop app
-npm run electron:dev
+curl -H "Authorization: Bearer gk_sk_..." http://localhost:3847/api/v1/pages
 ```
 
-## Building from Source
+The full reference is in [docs/API.md](docs/API.md). The MCP server lives in `mcp-server/` and is configured with `GRANDPA_URL` and `GRANDPA_API_KEY`.
 
-```bash
-# Build for your platform
-npm run electron:build:mac    # macOS
-npm run electron:build:win    # Windows
-npm run electron:build:linux  # Linux
-```
+## What leaves your machine
 
-Built artifacts will be in `dist-electron/`.
+Nothing, unless you use one of these:
 
-## Data Location
+- **AI features** send your prompt and the selected text to the provider you configured.
+- **Python blocks** download Pyodide from `cdn.jsdelivr.net` the first time one runs.
+- **Fonts** are currently loaded from Google Fonts. This is being replaced with bundled fonts.
+- **Bookmark and video blocks** load the sites you embed.
 
-Your data is stored locally:
+## Coming from Scrivenry
 
-| Platform | Location |
-|----------|----------|
-| macOS | `~/Library/Application Support/Scrivenry/` |
-| Windows | `%APPDATA%/Scrivenry/` |
-| Linux | `~/.config/Scrivenry/` |
+On first start, `data/scrivenry.db` is renamed to `data/grandpa.db` automatically. Existing API keys keep working. MCP tools are now named `grandpa_*`, and the old `SCRIVENRY_URL` and `SCRIVENRY_API_KEY` variables are still read for one release.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a problem.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-Made with care. Your knowledge deserves a home that respects your privacy.
+MIT. See [LICENSE](LICENSE).

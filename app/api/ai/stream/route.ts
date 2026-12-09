@@ -1,4 +1,6 @@
 import { NextRequest } from 'next/server'
+import { validateRequest } from '@/lib/auth'
+import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 
 interface AIMessage {
   role: 'user' | 'assistant' | 'system'
@@ -19,6 +21,14 @@ interface RequestBody {
 }
 
 export async function POST(request: NextRequest) {
+  const { user } = await validateRequest()
+  if (!user) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
   try {
     const body: RequestBody = await request.json()
     const { messages, settings, maxTokens = 4096 } = body
@@ -42,7 +52,7 @@ export async function POST(request: NextRequest) {
       const systemMessage = messages.find((m) => m.role === 'system')?.content
       const chatMessages = messages.filter((m) => m.role !== 'system')
 
-      const response = await fetch(`${endpoint || 'https://api.anthropic.com'}/v1/messages`, {
+      const response = await fetch(`${resolveAIEndpoint('anthropic', endpoint)}/v1/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -102,7 +112,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (provider === 'ollama') {
-      const ollamaEndpoint = endpoint || 'http://localhost:11434'
+      const ollamaEndpoint = resolveAIEndpoint('ollama', endpoint)
 
       const prompt = messages
         .map((m) => {
@@ -167,7 +177,7 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      const response = await fetch(`${endpoint || 'https://api.openai.com'}/v1/chat/completions`, {
+      const response = await fetch(`${resolveAIEndpoint('openai', endpoint)}/v1/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -234,7 +244,7 @@ export async function POST(request: NextRequest) {
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : 'AI request failed' }),
       {
-        status: 500,
+        status: error instanceof AIEndpointError ? 400 : 500,
         headers: { 'Content-Type': 'application/json' },
       }
     )

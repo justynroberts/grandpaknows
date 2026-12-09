@@ -4,16 +4,27 @@ WORKDIR /app
 
 COPY . .
 
-RUN npm install
+RUN npm ci
 
-ENV DATABASE_URL=file:/app/data/scrivenry.db
+ENV DATABASE_URL=file:/app/data/grandpa.db
 ENV NODE_ENV=production
+
+# Optional sub-path, baked in at build time (see next.config.js).
+ARG NEXT_PUBLIC_BASE_PATH=""
+ENV NEXT_PUBLIC_BASE_PATH=${NEXT_PUBLIC_BASE_PATH}
+
 RUN npm run build
 
 # Copy static assets to standalone directory
 RUN cp -r .next/static .next/standalone/.next/
 
 RUN chmod +x entrypoint.sh
+
+# Run as the unprivileged "node" user that ships with the base image. The data
+# directory is created here so a fresh named volume inherits the right owner.
+# If you bind-mount an existing host directory, make it writable by uid 1000.
+RUN mkdir -p /app/data && chown -R node:node /app
+USER node
 
 EXPOSE 3847
 ENV PORT=3847
@@ -24,9 +35,8 @@ ENV AUTH_SECURE_COOKIES=true
 # and nothing on loopback can reach it, including the healthcheck below.
 ENV HOSTNAME=0.0.0.0
 
-# basePath is /scrivenry (next.config.js), so / is a 404 by design.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:3847/scrivenry/login >/dev/null 2>&1 || exit 1
+    CMD wget -qO- "http://127.0.0.1:3847${NEXT_PUBLIC_BASE_PATH}/api/health" >/dev/null 2>&1 || exit 1
 
 # Applies migrations, then starts the server. JWT_SECRET must be supplied at
 # runtime — the app refuses to sign tokens without it.

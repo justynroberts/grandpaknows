@@ -1,42 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateApiKey } from '@/lib/api-key'
+import { userHasWorkspaceAccess } from '@/lib/db/tenancy'
 import { db } from '@/lib/db'
 import { pages, apiKeys, notifications } from '@/lib/db/schema'
 import { eq, isNull, and, desc } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { createHash } from 'crypto'
 
-// API Key validation
-async function validateApiKey(request: NextRequest): Promise<{ userId: string } | null> {
-  const authHeader = request.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    return null
-  }
-
-  const token = authHeader.slice(7)
-  const prefix = token.slice(0, 8)
-  const keyHash = createHash('sha256').update(token).digest('hex')
-
-  const apiKey = await db.query.apiKeys.findFirst({
-    where: and(eq(apiKeys.prefix, prefix), eq(apiKeys.keyHash, keyHash)),
-  })
-
-  if (!apiKey) {
-    return null
-  }
-
-  // Check expiration
-  if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
-    return null
-  }
-
-  // Update last used
-  await db
-    .update(apiKeys)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(apiKeys.id, apiKey.id))
-
-  return { userId: apiKey.userId }
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -124,13 +94,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (!(await userHasWorkspaceAccess(auth.userId, workspace_id))) {
+      return NextResponse.json(
+        { error: 'Not found', message: 'workspace_id does not exist' },
+        { status: 404 }
+      )
+    }
+
     // Get parent info if parent_id provided (only from user's own pages)
     let path: string[] = []
     let depth = 0
 
     if (parent_id) {
       const parent = await db.query.pages.findFirst({
-        where: and(eq(pages.id, parent_id), eq(pages.createdBy, auth.userId)),
+        where: and(eq(pages.id, parent_id), eq(pages.workspaceId, workspace_id), eq(pages.createdBy, auth.userId)),
       })
       if (!parent) {
         return NextResponse.json(

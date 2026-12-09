@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const { ulid } = require('ulid');
 
-const db = new Database('./data/scrivenry.db');
+const db = new Database('./data/grandpa.db');
 
 // Get the first workspace
 const workspace = db.prepare('SELECT id FROM workspaces LIMIT 1').get();
@@ -22,8 +22,8 @@ const pythonPackagesPage = {
   content: {
     type: 'doc',
     content: [
-      { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Python Packages in Scrivenry' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry uses Pyodide to run Python directly in your browser via WebAssembly. You can install additional packages using micropip.' }] },
+      { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Python Packages in Grandpa Knows' }] },
+      { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows uses Pyodide to run Python directly in your browser via WebAssembly. You can install additional packages using micropip.' }] },
 
       { type: 'callout', attrs: { emoji: '💡' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Click the Package icon (box) in any Python block header to add packages. Enter package names separated by commas or spaces.' }] }] },
 

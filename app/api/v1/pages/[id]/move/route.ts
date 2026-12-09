@@ -1,5 +1,6 @@
 // MIT License - Copyright (c) fintonlabs.com
 import { NextRequest, NextResponse } from 'next/server'
+import { validateApiKey } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { getPageForUser } from '@/lib/db/tenancy'
 import { pages, apiKeys } from '@/lib/db/schema'
@@ -12,35 +13,6 @@ interface RouteParams {
   }>
 }
 
-async function validateApiKey(request: NextRequest): Promise<{ userId: string } | null> {
-  const authHeader = request.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    return null
-  }
-
-  const token = authHeader.slice(7)
-  const prefix = token.slice(0, 8)
-  const keyHash = createHash('sha256').update(token).digest('hex')
-
-  const apiKey = await db.query.apiKeys.findFirst({
-    where: and(eq(apiKeys.prefix, prefix), eq(apiKeys.keyHash, keyHash)),
-  })
-
-  if (!apiKey) {
-    return null
-  }
-
-  if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
-    return null
-  }
-
-  await db
-    .update(apiKeys)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(apiKeys.id, apiKey.id))
-
-  return { userId: apiKey.userId }
-}
 
 // POST - Move page to new parent
 export async function POST(request: NextRequest, { params }: RouteParams) {

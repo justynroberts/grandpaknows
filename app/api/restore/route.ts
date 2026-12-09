@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Restore error:', error)
     return NextResponse.json(
-      { error: 'Failed to restore backup', details: String(error) },
+      { error: 'Failed to restore backup' },
       { status: 500 }
     )
   }

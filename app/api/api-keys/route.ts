@@ -55,7 +55,7 @@ export async function POST(request: Request) {
 
     // Generate API key
     const keyBytes = randomBytes(32)
-    const key = `nf_sk_${keyBytes.toString('hex')}`
+    const key = `gk_sk_${keyBytes.toString('hex')}`
     const prefix = key.slice(0, 8)
     const keyHash = createHash('sha256').update(key).digest('hex')
 

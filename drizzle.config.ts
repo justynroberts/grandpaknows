@@ -5,6 +5,6 @@ export default {
   out: './drizzle',
   dialect: 'sqlite',
   dbCredentials: {
-    url: './data/scrivenry.db',
+    url: './data/grandpa.db',
   },
 } satisfies Config

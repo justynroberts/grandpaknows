@@ -18,6 +18,10 @@ export async function GET(
 
     const { id } = await params
 
+    if (!(await getPageForUser(user.id, id))) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
+
     const share = await db.query.publicShares.findFirst({
       where: eq(publicShares.pageId, id),
     })
@@ -40,6 +44,10 @@ export async function POST(
     }
 
     const { id } = await params
+
+    if (!(await getPageForUser(user.id, id))) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
     const body = await request.json()
     const { allowEditing, expiresIn } = body
 
@@ -53,13 +61,14 @@ export async function POST(
     }
 
     const shareId = ulid()
-    const expiresAt = expiresIn ? new Date(Date.now() + expiresIn * 1000) : null
+    const seconds = Number(expiresIn)
+    const expiresAt = Number.isFinite(seconds) && seconds > 0 ? new Date(Date.now() + seconds * 1000) : null
 
     const [share] = await db.insert(publicShares).values({
       id: shareId,
       pageId: id,
       createdBy: user.id,
-      allowEditing: allowEditing || false,
+      allowEditing: allowEditing === true,
       expiresAt,
     }).returning()
 
@@ -81,6 +90,10 @@ export async function DELETE(
     }
 
     const { id } = await params
+
+    if (!(await getPageForUser(user.id, id))) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
+    }
 
     await db.delete(publicShares).where(eq(publicShares.pageId, id))
 

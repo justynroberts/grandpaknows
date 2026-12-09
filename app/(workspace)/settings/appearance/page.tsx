@@ -236,7 +236,7 @@ export default function AppearancePage() {
               <span className="text-primary-foreground font-bold">N</span>
             </div>
             <div>
-              <h3 className="font-semibold">Scrivenry</h3>
+              <h3 className="font-semibold">Grandpa Knows</h3>
               <p className="text-sm text-muted-foreground">Your workspace theme preview</p>
             </div>
           </div>

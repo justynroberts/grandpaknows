@@ -1,5 +1,6 @@
+import { ulid } from 'ulid'
 /**
- * Tenant isolation helpers for Scrivenry (VPS edition).
+ * Tenant isolation helpers for Grandpa Knows (VPS edition).
  *
  * SECURITY MODEL (v2 - Notion-style workspace isolation):
  *   - Each workspace is owned by one user (ownerId)
@@ -75,15 +76,33 @@ export async function userHasWorkspaceAccess(userId: string, workspaceId: string
  * Get the workspace ID for the user's default workspace.
  * Used by routes that need a workspace but don't receive one explicitly.
  */
-export async function getDefaultWorkspaceId(userId?: string): Promise<string | null> {
-  if (userId) {
-    const workspace = await getDefaultWorkspaceForUser(userId)
-    return workspace?.id ?? null
-  }
-  // Fallback: first workspace (legacy single-workspace mode)
-  const workspace = await db.query.workspaces.findFirst()
+export async function getDefaultWorkspaceId(userId: string): Promise<string | null> {
+  const workspace = await getDefaultWorkspaceForUser(userId)
   return workspace?.id ?? null
 }
 
 // Alias for API key routes
 export const getPageForApiUser = getPageForUser
+
+/**
+ * The user's workspace, created on first use. Server components and the
+ * workspace API both go through this, so nothing ever falls back to "the first
+ * workspace in the database".
+ */
+export async function ensureWorkspaceForUser(user: { id: string; email: string; name?: string | null }) {
+  const existing = await getDefaultWorkspaceForUser(user.id)
+  if (existing) return existing
+
+  const id = ulid()
+  const now = new Date()
+  const emailPrefix = user.email.split('@')[0].replace(/[^a-z0-9]/gi, '-').toLowerCase()
+  const [created] = await db.insert(workspaces).values({
+    id,
+    name: `${user.name || user.email.split('@')[0]}'s Workspace`,
+    slug: `workspace-${emailPrefix}-${id.slice(-6).toLowerCase()}`,
+    ownerId: user.id,
+    createdAt: now,
+    updatedAt: now,
+  }).returning()
+  return created
+}

@@ -1,6 +1,6 @@
 const Database = require('better-sqlite3');
 
-const db = new Database('./data/scrivenry.db');
+const db = new Database('./data/grandpa.db');
 
 // Get current page
 const page = db.prepare("SELECT id, content FROM pages WHERE title='Python Packages Guide'").get();
@@ -64,7 +64,7 @@ response = await pyfetch(
     method="POST",
     headers={"Content-Type": "application/json"},
     body=json.dumps({
-        "title": "Hello from Scrivenry",
+        "title": "Hello from Grandpa Knows",
         "body": "Testing Python REST calls",
         "userId": 1
     })

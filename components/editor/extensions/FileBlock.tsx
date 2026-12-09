@@ -1,6 +1,7 @@
 'use client'
 
 import { Node, mergeAttributes } from '@tiptap/core'
+import { safeFileUrl } from '@/lib/safe-url'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
 import { FileIcon, X, Download, Upload } from 'lucide-react'
@@ -119,7 +120,7 @@ const FileBlockComponent = ({ node, updateAttributes, deleteNode }: FileBlockCom
           <p className="text-xs text-muted-foreground">{filesize}</p>
         </div>
         <a
-          href={url}
+          href={safeFileUrl(url)}
           target="_blank"
           rel="noopener noreferrer"
           className="p-2 rounded-md hover:bg-accent"

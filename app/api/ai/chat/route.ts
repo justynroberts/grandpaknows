@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validateRequest } from '@/lib/auth'
+import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -21,49 +23,21 @@ interface RequestBody {
   maxTokens?: number
 }
 
-// GET handler to help with route registration and health checks
-export async function GET() {
-  console.log('[AI Chat] GET request received')
-  return NextResponse.json({
-    status: 'ok',
-    endpoint: '/api/ai/chat',
-    methods: ['POST']
-  })
-}
-
-// Handle OPTIONS for CORS preflight
-export async function OPTIONS() {
-  console.log('[AI Chat] OPTIONS request received')
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  })
-}
-
 export async function POST(request: NextRequest) {
-  console.log('[AI Chat] POST request received', {
-    url: request.url,
-    method: request.method,
-    headers: Object.fromEntries(request.headers.entries()),
-  })
+  const { user } = await validateRequest()
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
 
   try {
     const body: RequestBody = await request.json()
-    console.log('[AI Chat] Body parsed successfully')
     const { messages, settings, maxTokens = 4096 } = body
-    console.log('[AI Chat] Settings:', JSON.stringify(settings))
     const { provider, apiKey, endpoint, model } = settings
-    console.log('[AI Chat] Provider:', provider, 'Model:', model)
 
     if (!messages || messages.length === 0) {
-      console.log('[AI Chat] No messages provided')
       return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
     }
-    console.log('[AI Chat] Messages count:', messages.length)
 
     if (provider === 'anthropic') {
       if (!apiKey) {
@@ -74,7 +48,7 @@ export async function POST(request: NextRequest) {
       const systemMessage = messages.find((m) => m.role === 'system')?.content
       const chatMessages = messages.filter((m) => m.role !== 'system')
 
-      const response = await fetch(`${endpoint || 'https://api.anthropic.com'}/v1/messages`, {
+      const response = await fetch(`${resolveAIEndpoint('anthropic', endpoint)}/v1/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -113,8 +87,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (provider === 'ollama') {
-      const ollamaEndpoint = endpoint || 'http://localhost:11434'
-      console.log('[AI Chat] Using Ollama endpoint:', ollamaEndpoint)
+      const ollamaEndpoint = resolveAIEndpoint('ollama', endpoint)
 
       // Combine messages into a single prompt for Ollama
       const prompt = messages
@@ -125,7 +98,6 @@ export async function POST(request: NextRequest) {
         })
         .join('\n\n')
 
-      console.log('[AI Chat] Calling Ollama API...')
       const response = await fetch(`${ollamaEndpoint}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -157,7 +129,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'API key required' }, { status: 400 })
       }
 
-      const response = await fetch(`${endpoint || 'https://api.openai.com'}/v1/chat/completions`, {
+      const response = await fetch(`${resolveAIEndpoint('openai', endpoint)}/v1/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -198,7 +170,7 @@ export async function POST(request: NextRequest) {
     console.error('AI chat error:', error)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'AI request failed' },
-      { status: 500 }
+      { status: error instanceof AIEndpointError ? 400 : 500 }
     )
   }
 }

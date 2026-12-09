@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3'
 import { ulid } from 'ulid'
 
-const db = new Database('./data/scrivenry.db')
+const db = new Database('./data/grandpa.db')
 
 // Get the workspace and user (create if needed)
 let workspace = db.prepare('SELECT * FROM workspaces LIMIT 1').get() as any
@@ -31,14 +31,14 @@ console.log('Cleared existing pages.')
 
 const showcasePages = [
   {
-    title: 'Welcome to Scrivenry',
+    title: 'Welcome to Grandpa Knows',
     icon: '👋',
     cover: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     content: {
       type: 'doc',
       content: [
-        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome to Scrivenry' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry is a powerful, self-hosted documentation platform with a block-based editor similar to Notion. Knowledge. Free. Always.' }] },
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome to Grandpa Knows' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows is a powerful, self-hosted documentation platform with a block-based editor similar to Notion. Knowledge. Free. Always.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Getting Started' }] },
         { type: 'callout', attrs: { emoji: '💡' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Type / anywhere in the editor to see all available block types.' }] }] },
         { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Key Features' }] },
@@ -85,7 +85,7 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Editor Blocks' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry supports a wide variety of block types. Type / to insert any of these.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows supports a wide variety of block types. Type / to insert any of these.' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Text Formatting' }] },
         { type: 'paragraph', content: [
           { type: 'text', marks: [{ type: 'bold' }], text: 'Bold' },
@@ -116,7 +116,7 @@ const showcasePages = [
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Quote' }] },
         { type: 'blockquote', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'The only way to do great work is to love what you do. - Steve Jobs' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Code Block' }] },
-        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'function hello() {\n  console.log("Hello, Scrivenry!");\n}' }]}
+        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'function hello() {\n  console.log("Hello, Grandpa Knows!");\n}' }]}
       ]
     }
   },
@@ -151,11 +151,11 @@ const showcasePages = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'API Examples' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Scrivenry provides a REST API for programmatic access to your pages.' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Grandpa Knows provides a REST API for programmatic access to your pages.' }] },
         { type: 'callout', attrs: { emoji: '🔑' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Generate an API key in Settings > API Keys to authenticate requests.' }] }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Authentication' }] },
         { type: 'paragraph', content: [{ type: 'text', text: 'Include your API key in the Authorization header:' }] },
-        { type: 'codeBlock', attrs: { language: 'bash' }, content: [{ type: 'text', text: 'curl -H "Authorization: Bearer nf_sk_your_api_key" \\\n  http://localhost:3847/api/v1/pages' }]},
+        { type: 'codeBlock', attrs: { language: 'bash' }, content: [{ type: 'text', text: 'curl -H "Authorization: Bearer gk_sk_your_api_key" \\\n  http://localhost:3847/api/v1/pages' }]},
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'List Pages' }] },
         { type: 'codeBlock', attrs: { language: 'bash' }, content: [{ type: 'text', text: 'GET /api/v1/pages\n\n# Response:\n{\n  "pages": [\n    {\n      "id": "01HXYZ...",\n      "title": "My Page",\n      "icon": "📄",\n      "createdAt": "2024-01-01T00:00:00.000Z"\n    }\n  ]\n}' }]},
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Create Page' }] },
@@ -169,9 +169,9 @@ const showcasePages = [
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Search' }] },
         { type: 'codeBlock', attrs: { language: 'bash' }, content: [{ type: 'text', text: 'GET /api/v1/search?q=your+search+term\n\n# Response:\n{\n  "results": [\n    {"id": "...", "title": "...", "snippet": "..."}\n  ]\n}' }]},
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'JavaScript Example' }] },
-        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'const API_KEY = "nf_sk_your_api_key";\nconst BASE_URL = "http://localhost:3847/api/v1";\n\nasync function listPages() {\n  const response = await fetch(`${BASE_URL}/pages`, {\n    headers: {\n      "Authorization": `Bearer ${API_KEY}`\n    }\n  });\n  return response.json();\n}\n\nasync function createPage(title, content) {\n  const response = await fetch(`${BASE_URL}/pages`, {\n    method: "POST",\n    headers: {\n      "Authorization": `Bearer ${API_KEY}`,\n      "Content-Type": "application/json"\n    },\n    body: JSON.stringify({ title, content })\n  });\n  return response.json();\n}' }]},
+        { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'const API_KEY = "gk_sk_your_api_key";\nconst BASE_URL = "http://localhost:3847/api/v1";\n\nasync function listPages() {\n  const response = await fetch(`${BASE_URL}/pages`, {\n    headers: {\n      "Authorization": `Bearer ${API_KEY}`\n    }\n  });\n  return response.json();\n}\n\nasync function createPage(title, content) {\n  const response = await fetch(`${BASE_URL}/pages`, {\n    method: "POST",\n    headers: {\n      "Authorization": `Bearer ${API_KEY}`,\n      "Content-Type": "application/json"\n    },\n    body: JSON.stringify({ title, content })\n  });\n  return response.json();\n}' }]},
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Python Example' }] },
-        { type: 'codeBlock', attrs: { language: 'python' }, content: [{ type: 'text', text: 'import requests\n\nAPI_KEY = "nf_sk_your_api_key"\nBASE_URL = "http://localhost:3847/api/v1"\n\ndef list_pages():\n    response = requests.get(\n        f"{BASE_URL}/pages",\n        headers={"Authorization": f"Bearer {API_KEY}"}\n    )\n    return response.json()\n\ndef create_page(title, content):\n    response = requests.post(\n        f"{BASE_URL}/pages",\n        headers={\n            "Authorization": f"Bearer {API_KEY}",\n            "Content-Type": "application/json"\n        },\n        json={"title": title, "content": content}\n    )\n    return response.json()' }]}
+        { type: 'codeBlock', attrs: { language: 'python' }, content: [{ type: 'text', text: 'import requests\n\nAPI_KEY = "gk_sk_your_api_key"\nBASE_URL = "http://localhost:3847/api/v1"\n\ndef list_pages():\n    response = requests.get(\n        f"{BASE_URL}/pages",\n        headers={"Authorization": f"Bearer {API_KEY}"}\n    )\n    return response.json()\n\ndef create_page(title, content):\n    response = requests.post(\n        f"{BASE_URL}/pages",\n        headers={\n            "Authorization": f"Bearer {API_KEY}",\n            "Content-Type": "application/json"\n        },\n        json={"title": title, "content": content}\n    )\n    return response.json()' }]}
       ]
     }
   }

@@ -2,7 +2,7 @@ import Database from 'better-sqlite3'
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs'
 import { dirname, join } from 'path'
 
-const dbPath = './data/scrivenry.db'
+const dbPath = './data/grandpa.db'
 
 // Ensure data directory exists
 const dbDir = dirname(dbPath)

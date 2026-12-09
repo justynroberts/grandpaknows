@@ -55,14 +55,20 @@ export const LOGIN_LIMIT: RateLimitConfig = {
   windowMs: 15 * 60 * 1000, // 15 minutes
 }
 
+export const LOGIN_ACCOUNT_LIMIT: RateLimitConfig = {
+  maxAttempts: 10,
+  windowMs: 15 * 60 * 1000, // 15 minutes
+}
+
 export const REGISTER_LIMIT: RateLimitConfig = {
   maxAttempts: 3,
   windowMs: 60 * 60 * 1000, // 1 hour
 }
 
-// Helper to get client IP from request
+// Helper to get client IP from request.
+// These headers are only trustworthy when the app sits behind a reverse proxy
+// that sets them (Traefik does). Do not publish the container port directly.
 export function getClientIP(request: Request): string {
-  // Check various headers for proxy setups
   const forwarded = request.headers.get('x-forwarded-for')
   if (forwarded) {
     return forwarded.split(',')[0].trim()

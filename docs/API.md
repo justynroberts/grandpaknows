@@ -1,6 +1,6 @@
-# Scrivenry REST API Documentation
+# Grandpa Knows REST API Documentation
 
-Scrivenry provides two API layers:
+Grandpa Knows provides two API layers:
 
 1. **Internal API** (`/api/*`) — Session-based authentication via cookies, used by the web UI
 2. **REST API v1** (`/api/v1/*`) — API key authentication via Bearer token, for external integrations
@@ -18,10 +18,10 @@ Login via `POST /api/auth/login` to receive a session cookie. All subsequent req
 Create an API key in Settings > API Keys. Include it in all requests:
 
 ```
-Authorization: Bearer nf_sk_...
+Authorization: Bearer gk_sk_...
 ```
 
-Key format: `nf_sk_` followed by 64 hex characters. Keys are hashed (SHA-256) before storage — the full key is only shown once at creation time.
+Key format: `gk_sk_` followed by 64 hex characters. Keys are hashed (SHA-256) before storage — the full key is only shown once at creation time.
 
 ---
 
