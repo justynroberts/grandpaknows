@@ -41,7 +41,14 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
   const router = useRouter()
   const { updatePage: updateSidebarPage, removePage, addPage } = usePages()
   const [page, setPage] = useState(initialPage)
-  const [saving, setSaving] = useState(false)
+  // 'saved' | 'dirty' (waiting to send) | 'saving' | 'error' (will retry) | 'signed-out'
+  const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error' | 'signed-out'>('saved')
+  const saving = saveState === 'saving'
+  // The newest content not yet confirmed by the server. Null when everything is saved.
+  const pendingContentRef = useRef<Record<string, unknown> | null>(null)
+  const retryTimeoutRef = useRef<NodeJS.Timeout>()
+  const [recoveredDraft, setRecoveredDraft] = useState<Record<string, unknown> | null>(null)
+  const draftKey = `gk-draft-${initialPage.id}`
   const [coverOpen, setCoverOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [aiChatOpen, setAiChatOpen] = useState(false)
@@ -84,8 +91,9 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
 
     const checkForUpdates = async () => {
       // Skip if tab not visible or user edited recently
-      if (document.hidden || Date.now() - lastLocalEditRef.current < 2000) {
-        pollTimeout = setTimeout(checkForUpdates, 2000)
+      // Never replace the editor's content while there is unsaved work in it.
+      if (document.hidden || pendingContentRef.current || Date.now() - lastLocalEditRef.current < 2000) {
+        pollTimeout = setTimeout(checkForUpdates, 6000)
         return
       }
 
@@ -113,21 +121,48 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
       } catch {
         // Silently ignore errors
       } finally {
-        pollTimeout = setTimeout(checkForUpdates, 2000)
+        pollTimeout = setTimeout(checkForUpdates, 6000)
       }
     }
 
     // Start polling
-    pollTimeout = setTimeout(checkForUpdates, 2000)
+    pollTimeout = setTimeout(checkForUpdates, 6000)
 
     return () => {
       if (pollTimeout) clearTimeout(pollTimeout)
     }
   }, [page.id, updateSidebarPage])
 
+  // A copy of unsaved content is kept in this browser until the server confirms
+  // it, so a crash, a closed tab or a dropped connection cannot lose writing.
+  const writeDraft = useCallback((content: Record<string, unknown>) => {
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ content, base: lastKnownUpdatedAt.current, at: Date.now() }))
+    } catch {
+      // Storage full or unavailable: the retry loop is still running.
+    }
+  }, [draftKey])
+
+  const clearDraft = useCallback(() => {
+    try {
+      localStorage.removeItem(draftKey)
+    } catch {
+      // Nothing to clear.
+    }
+  }, [draftKey])
+
   const saveContent = useCallback(async (content: Record<string, unknown>) => {
-    setSaving(true)
+    if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current)
+    setSaveState('saving')
     lastLocalEditRef.current = Date.now()
+
+    const retryLater = () => {
+      setSaveState('error')
+      retryTimeoutRef.current = setTimeout(() => {
+        if (pendingContentRef.current) saveContent(pendingContentRef.current)
+      }, 5000)
+    }
+
     try {
       const res = await apiFetch(`/api/pages/${page.id}`, {
         method: 'PATCH',
@@ -137,23 +172,132 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
       if (res.ok) {
         const { page: updatedPage } = await res.json()
         lastKnownUpdatedAt.current = updatedPage.updatedAt
+        // Only settle if nothing newer was typed while this request was in flight.
+        if (pendingContentRef.current === content) {
+          pendingContentRef.current = null
+          clearDraft()
+          setSaveState('saved')
+        }
+      } else if (res.status === 401) {
+        // The draft stays in this browser and is offered back after signing in.
+        setSaveState('signed-out')
+      } else if (res.status === 400 || res.status === 404 || res.status === 413) {
+        // Retrying will not help. Keep the draft and say so.
+        setSaveState('error')
+      } else {
+        retryLater()
       }
-    } catch (error) {
-      console.error('Failed to save:', error)
-    } finally {
-      setSaving(false)
+    } catch {
+      retryLater()
     }
-  }, [page.id])
+  }, [page.id, clearDraft])
 
   const handleContentChange = useCallback((content: Record<string, unknown>) => {
     lastLocalEditRef.current = Date.now()
+    pendingContentRef.current = content
+    writeDraft(content)
+    setSaveState(prev => (prev === 'saving' ? prev : 'dirty'))
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current)
     }
     saveTimeoutRef.current = setTimeout(() => {
       saveContent(content)
     }, 1000)
-  }, [saveContent])
+  }, [saveContent, writeDraft])
+
+  // Leaving the page with unsaved work: send it now, and warn if the browser lets us.
+  useEffect(() => {
+    const flush = () => {
+      const content = pendingContentRef.current
+      if (!content) return
+      const body = JSON.stringify({ content })
+      // keepalive lets the request outlive the page, but only for small bodies.
+      if (body.length < 60000) {
+        apiFetch(`/api/pages/${page.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          keepalive: true,
+        }).catch(() => {})
+      }
+    }
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (pendingContentRef.current) {
+        flush()
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload)
+      document.removeEventListener('visibilitychange', onHide)
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
+      if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current)
+      // Navigating to another page inside the app.
+      flush()
+    }
+  }, [page.id])
+
+  // A draft left behind by an earlier visit means the last save never landed.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (!raw) return
+      const draft = JSON.parse(raw)
+      if (!draft?.content || typeof draft.content !== 'object') {
+        localStorage.removeItem(draftKey)
+        return
+      }
+      if (JSON.stringify(draft.content) === JSON.stringify(initialPage.content)) {
+        localStorage.removeItem(draftKey)
+        return
+      }
+      setRecoveredDraft(draft.content)
+    } catch {
+      // Unreadable draft: ignore it.
+    }
+    // Runs once per page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey])
+
+  const restoreDraft = useCallback(() => {
+    if (!recoveredDraft) return
+    setPage(prev => ({ ...prev, content: recoveredDraft }))
+    handleContentChange(recoveredDraft)
+    setRecoveredDraft(null)
+  }, [recoveredDraft, handleContentChange])
+
+  const discardDraft = useCallback(() => {
+    clearDraft()
+    setRecoveredDraft(null)
+  }, [clearDraft])
+
+  const saveStatus = (
+    <span role="status" aria-live="polite" data-testid="save-status" data-state={saveState}>
+      {saveState === 'saved' && 'Saved'}
+      {saveState === 'dirty' && 'Unsaved changes'}
+      {saveState === 'saving' && 'Saving...'}
+      {saveState === 'error' && 'Not saved. Trying again. Your changes are kept in this browser.'}
+      {saveState === 'signed-out' && 'Signed out. Sign in again in another tab to save. Your changes are kept in this browser.'}
+    </span>
+  )
+
+  const draftBanner = recoveredDraft && (
+    <div
+      role="alert"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted px-3 py-2 text-sm"
+      data-testid="draft-banner"
+    >
+      <span className="flex-1">Unsaved changes from your last visit were found on this device.</span>
+      <button type="button" onClick={restoreDraft} className="underline font-medium">Restore them</button>
+      <button type="button" onClick={discardDraft} className="underline text-muted-foreground">Discard</button>
+    </div>
+  )
 
   const handleTitleChange = useCallback(async (e: React.FocusEvent<HTMLHeadingElement>) => {
     const newTitle = e.currentTarget.textContent || 'Untitled'
@@ -341,7 +485,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
           )}
 
           {/* Page Header */}
-          <div className="flex items-start gap-4 mb-6 group">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-2 mb-6 group">
             <EmojiPicker onSelect={handleIconChange}>
               <button
                 className="text-4xl hover:bg-accent rounded p-1 transition-colors"
@@ -351,7 +495,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
               </button>
             </EmojiPicker>
 
-            <div className="flex-1">
+            <div className="flex-1 min-w-0 basis-48">
               <div className="flex items-center gap-2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
                 <EmojiPicker onSelect={handleIconChange}>
                   <Button variant="ghost" size="sm" data-testid="add-icon-btn">
@@ -373,7 +517,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
                 contentEditable
                 suppressContentEditableWarning
                 onBlur={handleTitleChange}
-                className="text-4xl font-bold outline-none"
+                className="text-3xl md:text-4xl font-bold outline-none break-words"
                 data-testid="page-title"
               >
                 {page.title}
@@ -390,7 +534,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
               </div>
             </div>
 
-            <div className="flex items-center gap-1" data-tour="page-actions">
+            <div className="flex flex-wrap items-center justify-end gap-1 max-w-full" data-tour="page-actions">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -509,11 +653,13 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
           </div>
 
           {/* Status indicator */}
-          {saving && (
-            <div className="fixed bottom-4 right-4 text-sm text-muted-foreground" data-testid="saving-indicator">
-              Saving...
-            </div>
-          )}
+          <div
+            className={`fixed bottom-14 right-4 z-30 max-w-xs rounded-md px-2 py-1 text-xs ${saveState === 'error' || saveState === 'signed-out' ? 'bg-destructive text-destructive-foreground' : 'text-muted-foreground'}`}
+            data-testid={saving ? 'saving-indicator' : 'save-indicator'}
+          >
+            {saveStatus}
+          </div>
+          {draftBanner}
 
           {/* Editor */}
           <div data-tour="editor">
@@ -611,11 +757,9 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
             </div>
 
             {/* Minimal status */}
-            {saving && (
-              <div className="absolute bottom-4 right-4 text-sm text-muted-foreground opacity-50">
-                Saving...
-              </div>
-            )}
+            <div className={`absolute bottom-4 right-4 max-w-xs text-sm ${saveState === 'error' || saveState === 'signed-out' ? 'text-destructive' : 'text-muted-foreground opacity-50'}`}>
+              {saveStatus}
+            </div>
           </div>
         )}
       </div>

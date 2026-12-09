@@ -14,6 +14,8 @@ npm run db:init        # first run
 npm run dev            # http://localhost:3847
 npm run build
 npm test
+npm run typecheck      # must stay at zero errors, tests included
+scripts/smoke-test.sh  # end-to-end checks; needs a fresh running instance (see README)
 npm run db:generate    # create a migration after changing lib/db/schema.ts
 npm run db:migrate
 npm run electron:dev   # desktop app
@@ -52,6 +54,10 @@ public/brand/          logo assets
 - User code runs only in a sandboxed iframe (`lib/python-sandbox.ts`, `JavaScriptBlock.tsx`). Never evaluate it in the page.
 - Fonts come from the `@fontsource-variable` packages. No font or script CDN in the app shell.
 - Layout must work at 390px. Under 768px the sidebar is a drawer.
+- The editor must never lose writing: unsaved content goes to a local draft and is retried until saved (`page-editor.tsx`). Do not replace editor content while `pendingContentRef` is set.
+- Validate page input with `lib/page-input.ts` in every route that writes a page.
+- Never send page bodies with the sidebar payload. Search goes through `lib/search.ts`.
+- When a route or server component gains access to pages, add a check for it to `scripts/smoke-test.sh`.
 - No hard-coded base path. Use `apiFetch` from `lib/api-client.ts`, which reads `NEXT_PUBLIC_BASE_PATH`.
 - SQLite runs in WAL mode. Deployments mount the data directory, not a single file.
 - Page content is TipTap JSON. Invalid escape sequences in stored JSON cause 500s on page load, so validate before writing content directly to the database.

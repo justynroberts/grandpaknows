@@ -20,10 +20,13 @@ export default async function Layout({
   // Only this user's workspace and pages ever reach the client.
   const workspace = await ensureWorkspaceForUser(user)
 
-  const allPages = await db.query.pages.findMany({
+  // The sidebar needs titles and structure, not page bodies. Leaving the
+  // content column out keeps this payload small however much has been written.
+  const allPages = (await db.query.pages.findMany({
     where: and(isNull(pages.deletedAt), eq(pages.createdBy, user.id)),
     orderBy: (pages, { asc }) => [asc(pages.position)],
-  })
+    columns: { content: false },
+  })).map(page => ({ ...page, content: null }))
 
   // Serialize dates for client component
   const serializedPages = allPages.map(page => ({

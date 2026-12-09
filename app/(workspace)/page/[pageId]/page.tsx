@@ -89,7 +89,7 @@ export default async function Page({ params }: PageProps) {
     />
   )
   } catch (error) {
-    console.error('Page render error:', error)
+    // Next.js reports real failures itself; a missing page is not one.
     throw error
   }
 }

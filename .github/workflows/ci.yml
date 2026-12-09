@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JWT_SECRET: ci-only-secret-with-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: End-to-end security checks
+        env:
+          DATABASE_URL: file:./data/ci.db
+          AUTH_SECURE_COOKIES: "false"
+          ALLOW_REGISTRATION: "true"
+          NODE_ENV: production
+        run: |
+          node scripts/bootstrap.js
+          npx next start -p 3847 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3847/api/health > /dev/null && break; sleep 1; done
+          scripts/smoke-test.sh http://localhost:3847
+      - name: Server log
+        if: failure()
+        run: cat server.log || true

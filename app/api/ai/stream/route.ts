@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { validateRequest } from '@/lib/auth'
 import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 import { getStoredAIKey } from '@/lib/ai/keys'
+import { checkRateLimit, AI_LIMIT } from '@/lib/rate-limit'
 
 interface AIMessage {
   role: 'user' | 'assistant' | 'system'
@@ -26,6 +27,13 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (!checkRateLimit(`ai:${user.id}`, AI_LIMIT).allowed) {
+    return new Response(JSON.stringify({ error: 'Too many AI requests. Wait a minute and try again.' }), {
+      status: 429,
       headers: { 'Content-Type': 'application/json' },
     })
   }

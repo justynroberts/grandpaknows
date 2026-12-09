@@ -258,7 +258,8 @@ describe('Admin functionality', () => {
 
     test('email is unique - cannot insert duplicate', async () => {
       const dup = makeUser({ email: adminUser.email })
-      await expect(db.insert(schema.users).values(dup)).rejects.toThrow()
+      // Wrapped in a real promise: the query builder is only a thenable, which made this assertion flaky.
+      await expect(Promise.resolve().then(() => db.insert(schema.users).values(dup))).rejects.toThrow()
     })
   })
 

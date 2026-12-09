@@ -38,7 +38,7 @@ describe('PAGE_TEMPLATES', () => {
     it('should have minimal content', () => {
       const blank = PAGE_TEMPLATES.find(t => t.id === 'blank')
       expect(blank?.content.content).toHaveLength(1)
-      expect(blank?.content.content[0]).toEqual({ type: 'paragraph' })
+      expect((blank?.content.content as unknown[])[0]).toEqual({ type: 'paragraph' })
     })
   })
 

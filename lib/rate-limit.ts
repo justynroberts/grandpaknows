@@ -60,6 +60,12 @@ export const LOGIN_ACCOUNT_LIMIT: RateLimitConfig = {
   windowMs: 15 * 60 * 1000, // 15 minutes
 }
 
+// AI calls cost money at the provider. This caps a runaway script or a stuck client.
+export const AI_LIMIT: RateLimitConfig = {
+  maxAttempts: 60,
+  windowMs: 60 * 1000, // 1 minute
+}
+
 export const REGISTER_LIMIT: RateLimitConfig = {
   maxAttempts: 3,
   windowMs: 60 * 60 * 1000, // 1 hour

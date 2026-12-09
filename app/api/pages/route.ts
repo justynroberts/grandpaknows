@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validatePageInput } from '@/lib/page-input'
 import { validateRequest } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { pages } from '@/lib/db/schema'
@@ -55,7 +56,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 })
+    }
+    const invalid = validatePageInput(body)
+    if (invalid) {
+      return NextResponse.json({ error: invalid.error }, { status: invalid.status })
+    }
     const { workspaceId, parentId, title, icon, content } = body
 
     if (!workspaceId) {

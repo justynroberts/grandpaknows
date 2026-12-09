@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validatePageInput } from '@/lib/page-input'
 import { validateApiKey, READ_ONLY_KEY_ERROR } from '@/lib/api-key'
 import { db } from '@/lib/db'
 import { pages, apiKeys } from '@/lib/db/schema'
@@ -82,7 +83,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const { id } = await params
-    const body = await request.json()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 })
+    }
+    const invalid = validatePageInput(body)
+    if (invalid) {
+      return NextResponse.json({ error: invalid.error }, { status: invalid.status })
+    }
 
     // TENANT ISOLATION: verify API key user owns this page
     const page = await getPageForUser(auth.userId, id)

@@ -1,4 +1,44 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, customType } from 'drizzle-orm/sqlite-core'
+
+/**
+ * Page content as JSON that can never break a read.
+ *
+ * Drizzle's built-in JSON mode throws on text that is not valid JSON, and one
+ * such row (written by a script or a manual edit) would take down every query
+ * that touches it, including the sidebar. This type returns a readable
+ * placeholder document instead, with the raw text preserved inside it so
+ * nothing is lost and the page can be repaired by hand.
+ */
+export function unreadableContent(raw: string): Record<string, unknown> {
+  return {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: 'This page could not be read because its stored content is damaged. The raw content is below.' }],
+      },
+      { type: 'codeBlock', attrs: { language: 'json' }, content: [{ type: 'text', text: raw.slice(0, 200000) || '(empty)' }] },
+    ],
+  }
+}
+
+const tolerantJson = customType<{ data: Record<string, unknown>; driverData: string }>({
+  dataType() {
+    return 'text'
+  },
+  toDriver(value) {
+    return JSON.stringify(value)
+  },
+  fromDriver(value) {
+    if (typeof value !== 'string') return value as unknown as Record<string, unknown>
+    try {
+      const parsed = JSON.parse(value)
+      return parsed && typeof parsed === 'object' ? parsed : unreadableContent(value)
+    } catch {
+      return unreadableContent(value)
+    }
+  },
+})
 
 // Workspaces - top-level containers, owned by a user
 export const workspaces = sqliteTable('workspaces', {
@@ -49,7 +89,7 @@ export const pages = sqliteTable('pages', {
   isTemplate: integer('is_template', { mode: 'boolean' }).notNull().default(false),
   templateId: text('template_id'),
   properties: text('properties', { mode: 'json' }).$type<Record<string, unknown>>().default({}),
-  content: text('content', { mode: 'json' }).$type<Record<string, unknown>>(), // TipTap JSON content
+  content: tolerantJson('content'), // TipTap JSON content; see tolerantJson above
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   createdBy: text('created_by').references(() => users.id),

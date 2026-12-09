@@ -15,7 +15,7 @@ jest.mock('@/lib/db', () => ({
 import { GET } from '@/app/api/health/route'
 import { db } from '@/lib/db'
 
-const mockDb = db as jest.Mocked<typeof db>
+const mockDb = db as unknown as { get: jest.Mock<Promise<unknown>, unknown[]> }
 
 describe('GET /api/health', () => {
   beforeEach(() => {

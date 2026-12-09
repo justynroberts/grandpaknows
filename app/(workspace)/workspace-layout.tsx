@@ -204,9 +204,18 @@ function WorkspaceContent({
       }
     }
     fetchUnreadCount()
-    // Poll every 5 seconds for faster notification detection
-    const interval = setInterval(fetchUnreadCount, 5000)
-    return () => clearInterval(interval)
+    // Check every 30 seconds, and only while the tab is in view.
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchUnreadCount()
+    }, 30000)
+    const onVisible = () => {
+      if (!document.hidden) fetchUnreadCount()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
 
   // Keyboard shortcuts

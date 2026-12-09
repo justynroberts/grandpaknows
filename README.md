@@ -15,6 +15,8 @@ It was previously called Scrivenry.
 
 - **Block editor.** Type `/` for headings, lists, tables, callouts, toggles, columns, code, charts, Mermaid diagrams, kanban boards, calendars, timelines and more.
 - **Nested pages** to any depth, with drag to reorder, tags, favourites and trash.
+- **Search that reads the page.** `Cmd+K` finds words in titles and body text and shows the matching line.
+- **Writing is never lost quietly.** Unsaved changes are kept in the browser and retried until the server has them; if a save fails you are told, and a draft left behind by a closed tab is offered back.
 - **Runnable code blocks** for JavaScript and Python (Python runs in the browser through Pyodide).
 - **AI writing help** with your own Anthropic, OpenAI or Ollama setup. Optional.
 - **Sharing** by public link, and export to Markdown or HTML.
@@ -113,6 +115,16 @@ Nothing, unless you use one of these:
 ## Coming from Scrivenry
 
 On first start, `data/scrivenry.db` is renamed to `data/grandpa.db` automatically. Existing API keys keep working. MCP tools are now named `grandpa_*`, and the old `SCRIVENRY_URL` and `SCRIVENRY_API_KEY` variables are still read for one release.
+
+## Checking a deployment
+
+```bash
+npm run typecheck      # the whole project, tests included
+npm test               # unit tests
+scripts/smoke-test.sh  # end-to-end checks against a fresh running instance
+```
+
+The smoke test signs up two users and confirms that neither can reach the other's pages by any route, that API keys, AI routes and search behave, and that bad input is refused. It needs a fresh instance started with `ALLOW_REGISTRATION=true` and `AUTH_SECURE_COOKIES=false`. Do not run it against real data. CI runs all three on every push.
 
 ## Security
 

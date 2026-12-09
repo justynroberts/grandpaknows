@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest } from '@/lib/auth'
 import { resolveAIEndpoint, AIEndpointError } from '@/lib/ai/endpoint'
 import { getStoredAIKey } from '@/lib/ai/keys'
+import { checkRateLimit, AI_LIMIT } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
   const { user } = await validateRequest()
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  if (!checkRateLimit(`ai:${user.id}`, AI_LIMIT).allowed) {
+    return NextResponse.json({ error: 'Too many AI requests. Wait a minute and try again.' }, { status: 429 })
   }
 
   try {

@@ -1,227 +1,127 @@
 import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SearchDialog } from '@/components/SearchDialog'
 
-// Mock router
 const mockPush = jest.fn()
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
+  useRouter: () => ({ push: mockPush }),
 }))
 
-const mockPages = [
-  {
-    id: '1',
-    title: 'First Page',
-    icon: '📄',
-    content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello world' }] }] },
-    path: ['Workspace'],
-    workspaceId: 'ws1',
-    parentId: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    isFavorite: false,
-    isDeleted: false,
-    coverImage: null,
-    coverGradient: null,
-  },
-  {
-    id: '2',
-    title: 'Second Page',
-    icon: '📝',
-    content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Goodbye world' }] }] },
-    path: ['Workspace', 'Folder'],
-    workspaceId: 'ws1',
-    parentId: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    isFavorite: false,
-    isDeleted: false,
-    coverImage: null,
-    coverGradient: null,
-  },
-  {
-    id: '3',
-    title: 'Meeting Notes',
-    icon: '📋',
-    content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Important meeting' }] }] },
-    path: [],
-    workspaceId: 'ws1',
-    parentId: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    isFavorite: false,
-    isDeleted: false,
-    coverImage: null,
-    coverGradient: null,
-  },
-]
+const mockApiFetch = jest.fn()
+jest.mock('@/lib/api-client', () => ({
+  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
+}))
+
+const page = (id: string, title: string, path: string[] = [], updatedAt = '2026-01-01') => ({
+  id,
+  title,
+  icon: id === '3' ? null : '📝',
+  content: null,
+  path,
+  workspaceId: 'ws1',
+  parentId: null,
+  createdAt: new Date('2026-01-01'),
+  updatedAt: new Date(updatedAt),
+}) as never
+
+const pages = [page('1', 'First Page'), page('2', 'Second Page', ['1'], '2026-02-01'), page('3', 'Meeting Notes')]
+
+const result = (over: object = {}) => ({
+  id: '2',
+  title: 'Second Page',
+  icon: '📝',
+  breadcrumb: ['First Page'],
+  snippet: '…the pool was resized at 14:31…',
+  matchedIn: 'content',
+  tags: [],
+  ...over,
+})
+
+function respondWith(results: object[], ok = true) {
+  mockApiFetch.mockImplementation((url: string) => {
+    if (url.startsWith('/api/tags')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ tags: [] }) })
+    return Promise.resolve({ ok, json: () => Promise.resolve({ results }) })
+  })
+}
 
 describe('SearchDialog', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    respondWith([])
   })
 
-  describe('rendering', () => {
-    it('should render dialog when open', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.getByPlaceholderText('Search pages...')).toBeInTheDocument()
-    })
-
-    it('should not render content when closed', () => {
-      render(
-        <SearchDialog open={false} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.queryByPlaceholderText('Search pages...')).not.toBeInTheDocument()
-    })
-
-    it('should display all pages initially (up to 10)', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.getByText('First Page')).toBeInTheDocument()
-      expect(screen.getByText('Second Page')).toBeInTheDocument()
-      expect(screen.getByText('Meeting Notes')).toBeInTheDocument()
-    })
-
-    it('should display page icons', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.getAllByText('📄')[0]).toBeInTheDocument()
-      expect(screen.getByText('📝')).toBeInTheDocument()
-      expect(screen.getByText('📋')).toBeInTheDocument()
-    })
-
-    it('should display page paths', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.getByText('in Workspace')).toBeInTheDocument()
-      expect(screen.getByText('in Workspace / Folder')).toBeInTheDocument()
-    })
+  it('renders nothing when closed', () => {
+    render(<SearchDialog open={false} onOpenChange={jest.fn()} pages={pages} />)
+    expect(screen.queryByPlaceholderText('Ask Grandpa...')).not.toBeInTheDocument()
   })
 
-  describe('search functionality', () => {
-    it('should filter pages by title', async () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-
-      const input = screen.getByPlaceholderText('Search pages...')
-      await userEvent.type(input, 'Meeting')
-
-      expect(screen.getByText('Meeting Notes')).toBeInTheDocument()
-      expect(screen.queryByText('First Page')).not.toBeInTheDocument()
-      expect(screen.queryByText('Second Page')).not.toBeInTheDocument()
-    })
-
-    it('should filter pages by content', async () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-
-      const input = screen.getByPlaceholderText('Search pages...')
-      await userEvent.type(input, 'Hello')
-
-      expect(screen.getByText('First Page')).toBeInTheDocument()
-      expect(screen.queryByText('Second Page')).not.toBeInTheDocument()
-    })
-
-    it('should be case-insensitive', async () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-
-      const input = screen.getByPlaceholderText('Search pages...')
-      await userEvent.type(input, 'MEETING')
-
-      expect(screen.getByText('Meeting Notes')).toBeInTheDocument()
-    })
-
-    it('should show no results message when no pages match', async () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-
-      const input = screen.getByPlaceholderText('Search pages...')
-      await userEvent.type(input, 'nonexistent')
-
-      expect(screen.getByText('No pages found')).toBeInTheDocument()
-    })
+  it('lists recent pages, newest first, before anything is typed', () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    const options = screen.getAllByRole('option')
+    expect(options).toHaveLength(3)
+    expect(options[0]).toHaveTextContent('Second Page')
+    expect(options[0]).toHaveTextContent('in First Page')
+    expect(mockApiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/search'))
   })
 
-  describe('page selection', () => {
-    it('should navigate to page when clicked', async () => {
-      const onOpenChange = jest.fn()
-      render(
-        <SearchDialog open={true} onOpenChange={onOpenChange} pages={mockPages} />
-      )
-
-      const pageButton = screen.getByText('First Page').closest('button')
-      fireEvent.click(pageButton!)
-
-      expect(mockPush).toHaveBeenCalledWith('/page/1')
-      expect(onOpenChange).toHaveBeenCalledWith(false)
-    })
-
-    it('should clear search query after selection', async () => {
-      const onOpenChange = jest.fn()
-      render(
-        <SearchDialog open={true} onOpenChange={onOpenChange} pages={mockPages} />
-      )
-
-      const input = screen.getByPlaceholderText('Search pages...')
-      await userEvent.type(input, 'Meeting')
-
-      const pageButton = screen.getByText('Meeting Notes').closest('button')
-      fireEvent.click(pageButton!)
-
-      // Input value should be cleared (tested indirectly through onOpenChange)
-      expect(onOpenChange).toHaveBeenCalledWith(false)
-    })
+  it('uses a default icon when a page has none', () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    expect(screen.getByRole('option', { name: /Meeting Notes/ })).toHaveTextContent('📄')
   })
 
-  describe('empty state', () => {
-    it('should show empty message when no pages', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={[]} />
-      )
-      expect(screen.getByText('No pages found')).toBeInTheDocument()
-    })
+  it('searches on the server and shows the snippet and breadcrumb', async () => {
+    respondWith([result()])
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    await userEvent.type(screen.getByPlaceholderText('Ask Grandpa...'), 'pool')
+
+    await waitFor(() => expect(screen.getByText(/the pool was resized/)).toBeInTheDocument())
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/search?q=pool')
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    expect(screen.getByText('in First Page')).toBeInTheDocument()
   })
 
-  describe('accessibility', () => {
-    it('should have dialog title for screen readers', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      expect(screen.getByText('Search pages')).toBeInTheDocument()
-    })
-
-    it('should autofocus the search input', () => {
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={mockPages} />
-      )
-      const input = screen.getByPlaceholderText('Search pages...')
-      expect(input).toHaveFocus()
-    })
+  it('says so when nothing matches', async () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    await userEvent.type(screen.getByPlaceholderText('Ask Grandpa...'), 'zzz')
+    await waitFor(() => expect(screen.getByText("Doesn't ring a bell. Try another word.")).toBeInTheDocument())
   })
 
-  describe('default icon', () => {
-    it('should use default icon when page has no icon', () => {
-      const pagesWithoutIcon = [{
-        ...mockPages[0],
-        icon: null,
-      }]
-      render(
-        <SearchDialog open={true} onOpenChange={() => {}} pages={pagesWithoutIcon as any} />
-      )
-      expect(screen.getAllByText('📄').length).toBeGreaterThan(0)
-    })
+  it('reports a failed search instead of pretending there are no results', async () => {
+    respondWith([], false)
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    await userEvent.type(screen.getByPlaceholderText('Ask Grandpa...'), 'pool')
+    await waitFor(() => expect(screen.getByText('Search is not available right now. Try again.')).toBeInTheDocument())
+  })
+
+  it('opens the highlighted result with Enter and clears the box', async () => {
+    respondWith([result(), result({ id: '3', title: 'Meeting Notes', breadcrumb: [] })])
+    const onOpenChange = jest.fn()
+    render(<SearchDialog open onOpenChange={onOpenChange} pages={pages} />)
+    const input = screen.getByPlaceholderText('Ask Grandpa...')
+    await userEvent.type(input, 'pool')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2))
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+
+    expect(mockPush).toHaveBeenCalledWith('/page/3')
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(input).toHaveValue('')
+  })
+
+  it('opens a result when clicked', async () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    await userEvent.click(screen.getAllByRole('option')[1])
+    expect(mockPush).toHaveBeenCalledWith('/page/1')
+  })
+
+  it('shows an empty message when there are no pages', () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={[]} />)
+    expect(screen.getByText('No pages yet')).toBeInTheDocument()
+  })
+
+  it('has an accessible title and focuses the input', () => {
+    render(<SearchDialog open onOpenChange={jest.fn()} pages={pages} />)
+    expect(screen.getByText('Search pages')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Ask Grandpa...')).toHaveFocus()
   })
 })

@@ -34,6 +34,13 @@ sqlite.pragma('journal_mode = WAL')
 // With directory bind mount + this setting, data is doubly protected.
 sqlite.pragma('wal_autocheckpoint = 50')
 
+// Wait up to five seconds for a lock instead of failing at once. Backups and
+// the startup script touch the same file.
+sqlite.pragma('busy_timeout = 5000')
+
+// With WAL, NORMAL is durable across application crashes and much faster than FULL.
+sqlite.pragma('synchronous = NORMAL')
+
 // Enable foreign keys
 sqlite.pragma('foreign_keys = ON')
 

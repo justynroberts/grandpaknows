@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateApiKey } from '@/lib/api-key'
-import { db } from '@/lib/db'
-import { pages, apiKeys } from '@/lib/db/schema'
-import { eq, and, isNull, like, or } from 'drizzle-orm'
-import { createHash } from 'crypto'
+import { searchPages } from '@/lib/search'
+import { searchTerms } from '@/lib/search-text'
 
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+/** The title as HTML-safe text with each matching term wrapped in <mark>. */
+function highlight(title: string, terms: string[]): string {
+  let html = escapeHtml(title)
+  for (const term of terms) {
+    const pattern = escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    html = html.replace(new RegExp(`(${pattern})(?![^<]*>)`, 'gi'), '<mark>$1</mark>')
+  }
+  return html
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,11 +28,11 @@ export async function GET(request: NextRequest) {
     }
 
     const searchParams = request.nextUrl.searchParams
-    const query = searchParams.get('q')
+    const query = (searchParams.get('q') || '').slice(0, 200)
     const workspaceId = searchParams.get('workspace_id')
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100)
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '20', 10) || 20, 1), 50)
 
-    if (!query) {
+    if (!query.trim()) {
       return NextResponse.json(
         { error: 'Bad request', message: 'Query parameter q is required' },
         { status: 400 }
@@ -29,40 +40,25 @@ export async function GET(request: NextRequest) {
     }
 
     const startTime = Date.now()
-
-    const searchPattern = `%${query}%`
-
-    // TENANT ISOLATION: always filter by API key owner's pages only
-    let whereClause = and(
-      isNull(pages.deletedAt),
-      eq(pages.createdBy, auth.userId),
-      or(like(pages.title, searchPattern))
-    )!
-
-    if (workspaceId) {
-      whereClause = and(whereClause, eq(pages.workspaceId, workspaceId))!
-    }
-
-    const results = await db.query.pages.findMany({
-      where: whereClause,
-      limit,
-    })
-
-    const took = Date.now() - startTime
+    // Only the key owner's pages are searched, by title and body text.
+    const results = await searchPages(auth.userId, query, { workspaceId, limit })
+    const terms = searchTerms(query)
 
     return NextResponse.json({
-      results: results.map(page => ({
+      results: results.map((result) => ({
         type: 'page',
-        id: page.id,
-        title: page.title,
-        icon: page.icon,
-        path: page.path,
-        workspace_id: page.workspaceId,
-        highlight: highlightMatch(page.title, query),
-        score: calculateScore(page.title, query),
+        id: result.id,
+        title: result.title,
+        icon: result.icon,
+        path: result.path,
+        workspace_id: result.workspaceId,
+        highlight: highlight(result.title, terms),
+        snippet: result.snippet,
+        matched_in: result.matchedIn,
+        score: Math.min(1, result.score / 100),
       })),
       total: results.length,
-      took_ms: took,
+      took_ms: Date.now() - startTime,
     })
   } catch (error) {
     console.error('API v1 GET /search error:', error)
@@ -71,22 +67,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
-
-function highlightMatch(text: string, query: string): string {
-  const regex = new RegExp(`(${escapeRegex(query)})`, 'gi')
-  return text.replace(regex, '<mark>$1</mark>')
-}
-
-function calculateScore(text: string, query: string): number {
-  const lowerText = text.toLowerCase()
-  const lowerQuery = query.toLowerCase()
-  if (lowerText === lowerQuery) return 1.0
-  if (lowerText.startsWith(lowerQuery)) return 0.9
-  if (lowerText.includes(lowerQuery)) return 0.7
-  return 0.5
-}
-
-function escapeRegex(string: string): string {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

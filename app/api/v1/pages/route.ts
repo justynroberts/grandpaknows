@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { validatePageInput } from '@/lib/page-input'
 import { validateApiKey, READ_ONLY_KEY_ERROR } from '@/lib/api-key'
 import { userHasWorkspaceAccess } from '@/lib/db/tenancy'
 import { db } from '@/lib/db'
@@ -87,7 +88,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(READ_ONLY_KEY_ERROR, { status: 403 })
     }
 
-    const body = await request.json()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 })
+    }
+    const invalid = validatePageInput(body)
+    if (invalid) {
+      return NextResponse.json({ error: invalid.error }, { status: invalid.status })
+    }
     const { workspace_id, parent_id, title, icon, properties, content } = body
 
     if (!workspace_id) {
