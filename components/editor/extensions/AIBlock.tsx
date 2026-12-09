@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Sparkles, Loader2, Check, X, RefreshCw, ArrowRight } from 'lucide-react'
+import { Sparkles, Loader2, Check, X, RefreshCw, ArrowRight } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { getAISettings, AI_PROMPTS } from '@/lib/ai/providers'
 import { fetchWithRetry } from '@/lib/api/fetch-with-retry'

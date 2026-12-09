@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { GitBranch, Play, Code, Eye, Copy, Check } from 'lucide-react'
+import { GitBranch, Play, Code, Eye, Copy, Check } from '@/components/icons'
 
 interface MermaidBlockProps {
   node: {

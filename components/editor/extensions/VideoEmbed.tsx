@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Video, X, Play } from 'lucide-react'
+import { Video, X, Play } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface VideoEmbedComponentProps {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { X, Eye, EyeOff, Plus, Copy, Check } from 'lucide-react'
+import { X, Eye, EyeOff, Plus, Copy, Check } from '@/components/icons'
 
 interface CreateUserModalProps {
   onClose: () => void

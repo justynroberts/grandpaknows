@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { LayoutDashboard, Users, ScrollText, UserPlus, ShieldCheck } from 'lucide-react'
+import { LayoutDashboard, Users, ScrollText, UserPlus, ShieldCheck } from '@/components/icons'
 import { StatsCards } from './StatsCards'
 import { UserManager } from './UserManager'
 import { AuditLog } from './AuditLog'

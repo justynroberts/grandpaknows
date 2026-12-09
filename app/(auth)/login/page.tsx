@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { FileText } from 'lucide-react'
+import { AuthShell } from '@/components/auth/AuthShell'
 import { apiFetch } from '@/lib/api-client'
 
 export default function LoginPage() {
@@ -66,78 +66,54 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-md p-8">
-        <div className="flex flex-col items-center justify-center mb-8">
-          <div className="flex items-center">
-            <FileText className="h-10 w-10 text-primary" />
-            <span className="ml-2 text-2xl font-bold">Grandpa Knows</span>
-          </div>
-          <span className="text-sm text-muted-foreground mt-1">Put it somewhere safe. Grandpa knows where.</span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
-              Email
-            </label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              required
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
-              Password
-            </label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              required
-              placeholder="Enter your password"
-            />
-          </div>
-
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={loading || !csrfToken}>
-            {loading ? 'Signing in...' : 'Sign in'}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {registrationOpen ? (
-            <>
-              Do not have an account?{' '}
-              <Link href="/register" className="text-primary hover:underline">
-                Sign up
-              </Link>
-            </>
-          ) : (
-            'Need an account? Ask whoever runs this instance.'
-          )}
-        </p>
-
-        <p className="mt-8 text-center text-xs text-muted-foreground/60">
-          A{' '}
-          <a
-            href="https://www.fintonlabs.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
-          >
-            Fintonlabs
-          </a>
-          {' '}Product
-        </p>
+    <AuthShell
+      footer={
+        registrationOpen ? (
+          <>
+            No account yet? <Link href="/register">Create one</Link>
+          </>
+        ) : (
+          'Need an account? Ask whoever runs this instance.'
+        )
+      }
+    >
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="email">
+          Email
+        </label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="you@example.com"
+        />
       </div>
-    </div>
+
+      <div>
+        <label htmlFor="password">
+          Password
+        </label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          placeholder="Enter your password"
+        />
+      </div>
+
+      {error && (
+        <p className="gk-auth-error" role="alert">{error}</p>
+      )}
+
+      <Button type="submit" className="w-full" disabled={loading || !csrfToken}>
+        {loading ? 'Signing in...' : 'Sign in'}
+      </Button>
+    </form>
+    </AuthShell>
   )
 }

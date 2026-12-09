@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Quote, X } from 'lucide-react'
+import { Quote, X } from '@/components/icons'
 
 interface QuoteBlockComponentProps {
   node: {

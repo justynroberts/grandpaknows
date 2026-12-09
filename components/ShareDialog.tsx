@@ -3,7 +3,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Globe, Copy, Check, Loader2, Link2Off, ExternalLink } from 'lucide-react'
+import { Globe, Copy, Check, Loader2, Link2Off, ExternalLink } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

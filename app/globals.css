@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-    --font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+    --font-sans: 'Golos Text Variable', system-ui, sans-serif;
+    --font-mono: 'Azeret Mono Variable', ui-monospace, monospace;
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
@@ -270,7 +270,7 @@
 
 /* Font families */
 /* Document faces. All three are bundled; none is fetched from a CDN. */
-.font-grotesk { font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif; }
+.font-grotesk { font-family: 'Golos Text Variable', system-ui, sans-serif; }
 .font-literata { font-family: 'Literata Variable', Georgia, serif; }
 .font-system { font-family: system-ui, -apple-system, sans-serif; }
 
@@ -966,4 +966,221 @@
     ),
     radial-gradient(circle at 50% 50%, #0a0515 0%, #050210 100%);
   animation: galaxy-spin 90s linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Sign-in and register screens (components/auth/AuthShell.tsx).
+   Glass panel over a quiet paper backdrop, one amber accent taken from the
+   logo. Light and dark only: every dark theme class maps to the dark variant.
+   The shadcn tokens are remapped inside .gk-auth so Button and Input follow.
+   --------------------------------------------------------------------------- */
+.gk-auth {
+  --gk-paper: #f8f4ed;
+  --gk-ink: #1c1b19;
+  --gk-ink-soft: #5d5952;
+  --gk-amber: #9a4410;
+  --gk-disc: rgba(154, 68, 16, 0.28);
+  --gk-disc-2: rgba(28, 27, 25, 0.1);
+  --gk-glass: rgba(255, 255, 255, 0.42);
+  --gk-glass-shine: rgba(255, 255, 255, 0.85);
+  --gk-field: rgba(255, 255, 255, 0.55);
+  --gk-glass-edge: rgba(28, 27, 25, 0.1);
+
+  --background: 40 60% 98%;
+  --foreground: 40 6% 10%;
+  --primary: 23 81% 33%;
+  --primary-foreground: 40 60% 98%;
+  --muted-foreground: 38 6% 34%;
+  --input: 36 14% 72%;
+  --ring: 23 81% 33%;
+  --destructive: 4 74% 40%;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow: hidden;
+  background: var(--gk-paper);
+  color: var(--gk-ink);
+}
+
+:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth {
+  --gk-paper: #24211d;
+  --gk-ink: #f1ece3;
+  --gk-ink-soft: #c4bdb1;
+  --gk-amber: #e9a461;
+  --gk-disc: rgba(233, 164, 97, 0.34);
+  --gk-disc-2: rgba(241, 236, 227, 0.12);
+  --gk-glass: rgba(255, 248, 236, 0.08);
+  --gk-glass-shine: rgba(255, 255, 255, 0.18);
+  --gk-field: rgba(20, 18, 16, 0.32);
+  --gk-glass-edge: rgba(241, 236, 227, 0.16);
+
+  --background: 40 6% 9%;
+  --foreground: 39 33% 92%;
+  --primary: 30 76% 65%;
+  --primary-foreground: 40 6% 10%;
+  --muted-foreground: 38 12% 72%;
+  --input: 38 8% 46%;
+  --ring: 30 76% 65%;
+  --destructive: 4 90% 72%;
+}
+
+.gk-auth-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The translucent disc from the logo mark, at room scale, behind the glass. */
+.gk-auth-disc {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gk-disc);
+}
+.gk-auth-disc-a {
+  width: 440px;
+  height: 440px;
+  left: calc(50% - 60px);
+  top: calc(50% - 300px);
+}
+.gk-auth-disc-b {
+  width: 200px;
+  height: 200px;
+  left: calc(50% - 300px);
+  top: calc(50% + 90px);
+}
+.gk-auth-disc-c {
+  width: 120px;
+  height: 120px;
+  left: calc(50% - 250px);
+  top: calc(50% - 250px);
+  background: var(--gk-disc-2);
+}
+
+/* Fields are tinted, not solid, so the glass shows through them too. */
+.gk-auth-panel input {
+  background: var(--gk-field);
+}
+
+.gk-auth-panel {
+  position: relative;
+  width: 100%;
+  max-width: 384px;
+  padding: 32px 28px 24px;
+  border: 1px solid var(--gk-glass-edge);
+  border-radius: 10px;
+  background: var(--gk-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
+  /* Lit top edge plus a soft lift: what makes the panel read as glass. */
+  box-shadow: inset 0 1px 0 var(--gk-glass-shine), 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.gk-auth-brand {
+  margin: 0;
+  line-height: 0;
+}
+.gk-auth-lockup {
+  height: 50px;
+  width: auto;
+  margin-left: -8px;
+}
+.gk-auth-lockup-dark {
+  display: none;
+}
+:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth-lockup-light {
+  display: none;
+}
+:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth-lockup-dark {
+  display: block;
+}
+
+.gk-auth-tagline {
+  margin: 10px 0 26px;
+  font-family: 'Literata Variable', Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--gk-ink-soft);
+}
+
+.gk-auth-panel label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gk-auth-error {
+  font-size: 14px;
+  color: hsl(var(--destructive));
+}
+
+.gk-auth-footer {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: var(--gk-ink-soft);
+}
+.gk-auth-footer a {
+  color: var(--gk-amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gk-auth-about {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--gk-glass-edge);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gk-ink-soft);
+  transition: color 140ms ease-out, border-color 140ms ease-out;
+}
+.gk-auth-about:hover {
+  color: var(--gk-ink);
+  border-color: var(--gk-ink-soft);
+}
+.gk-auth-about:focus-visible {
+  outline: 2px solid var(--gk-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .gk-auth-panel {
+    padding: 26px 20px 20px;
+  }
+  .gk-auth-disc-a {
+    width: 320px;
+    height: 320px;
+    left: calc(50% - 40px);
+    top: calc(50% - 280px);
+  }
+  .gk-auth-disc-b {
+    left: -60px;
+    top: calc(50% + 150px);
+  }
+  .gk-auth-disc-c {
+    left: 24px;
+    top: calc(50% - 300px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-auth *,
+  .gk-auth *::before,
+  .gk-auth *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Clock, Plus, Trash2, GripVertical } from 'lucide-react'
+import { Clock, Plus, Trash2, GripVertical } from '@/components/icons'
 
 interface TimelineItem {
   id: string

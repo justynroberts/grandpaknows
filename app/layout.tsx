@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 // Fonts are bundled with the app. Nothing is requested from a font CDN at
 // build time or in the browser.
-import '@fontsource-variable/schibsted-grotesk'
+import '@fontsource-variable/golos-text'
 import '@fontsource-variable/literata'
-import '@fontsource-variable/spline-sans-mono'
+import '@fontsource-variable/azeret-mono'
 import './globals.css'
 import { Providers } from '@/components/providers'
 import { ThemeProvider, themeScript } from '@/components/ThemeProvider'

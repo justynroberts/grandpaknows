@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { validateRequest } from '@/lib/auth'
 import Link from 'next/link'
-import { User, Key, Palette, Bot, Book, Building2 } from 'lucide-react'
+import { User, Key, Palette, Bot, Book, Building2 } from '@/components/icons'
 
 export default async function SettingsPage() {
   const { user } = await validateRequest()

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Tag as TagIcon, Plus, X } from 'lucide-react'
+import { Tag as TagIcon, Plus, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import {
   Popover,

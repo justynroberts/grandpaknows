@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Calculator, X, Check } from 'lucide-react'
+import { Calculator, X, Check } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface MathBlockComponentProps {

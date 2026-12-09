@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState, useCallback, useEffect } from 'react'
-import { Code2, Play, Trash2, Copy, Check, RotateCcw, Terminal, Eye, EyeOff, Sparkles, X, Send } from 'lucide-react'
+import { Code2, Play, Trash2, Copy, Check, RotateCcw, Terminal, Eye, EyeOff, Sparkles, X, Send } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'

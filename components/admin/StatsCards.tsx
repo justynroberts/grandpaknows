@@ -1,6 +1,6 @@
 'use client'
 
-import { Users, FileText, Folder, HardDrive, Activity } from 'lucide-react'
+import { Users, FileText, Folder, HardDrive, Activity } from '@/components/icons'
 
 interface Stats {
   totalUsers: number

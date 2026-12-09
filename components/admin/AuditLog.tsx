@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { ShieldAlert, RefreshCw, User, Trash2, Key, Shield, UserX, UserCheck } from 'lucide-react'
+import { ShieldAlert, RefreshCw, User, Trash2, Key, Shield, UserX, UserCheck } from '@/components/icons'
 
 interface AuditEntry {
   id: string

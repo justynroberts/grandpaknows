@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { FileText } from 'lucide-react'
+import { AuthShell } from '@/components/auth/AuthShell'
 import { apiFetch } from '@/lib/api-client'
 
 export default function RegisterPage() {
@@ -62,86 +62,64 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-md p-8">
-        <div className="flex flex-col items-center justify-center mb-8">
-          <div className="flex items-center">
-            <FileText className="h-10 w-10 text-primary" />
-            <span className="ml-2 text-2xl font-bold">Grandpa Knows</span>
-          </div>
-          <span className="text-sm text-muted-foreground mt-1">Put it somewhere safe. Grandpa knows where.</span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-2">
-              Name
-            </label>
-            <Input
-              id="name"
-              name="name"
-              type="text"
-              required
-              placeholder="Your name"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
-              Email
-            </label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              required
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
-              Password
-            </label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              placeholder="At least 6 characters"
-            />
-          </div>
-
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={loading || !csrfToken}>
-            {loading ? 'Creating account...' : 'Create account'}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            Sign in
-          </Link>
-        </p>
-
-        <p className="mt-8 text-center text-xs text-muted-foreground/60">
-          A{' '}
-          <a
-            href="https://www.fintonlabs.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
-          >
-            Fintonlabs
-          </a>
-          {' '}Product
-        </p>
+    <AuthShell
+      footer={
+        <>
+          Already have an account? <Link href="/login">Sign in</Link>
+        </>
+      }
+    >
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="name">
+          Name
+        </label>
+        <Input
+          id="name"
+          name="name"
+          type="text"
+          required
+          placeholder="Your name"
+        />
       </div>
-    </div>
+
+      <div>
+        <label htmlFor="email">
+          Email
+        </label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password">
+          Password
+        </label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          placeholder="At least 8 characters"
+        />
+      </div>
+
+      {error && (
+        <p className="gk-auth-error" role="alert">{error}</p>
+      )}
+
+      <Button type="submit" className="w-full" disabled={loading || !csrfToken}>
+        {loading ? 'Creating account...' : 'Create account'}
+      </Button>
+    </form>
+    </AuthShell>
   )
 }

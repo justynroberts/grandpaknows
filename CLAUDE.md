@@ -65,4 +65,4 @@ public/brand/          logo assets
 
 ## Design direction
 
-Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata, Schibsted Grotesk, Spline Sans Mono, bundled (done). Icons: Phosphor. The current UI still uses the old shadcn tokens, the 12 themes and Lucide; that is phase 2 and 3 of the spec.
+Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata (brand and reading), Golos Text (interface), Azeret Mono (data and code), bundled. Icons: Solar, linear weight, imported only through `components/icons.ts`. The sign-in screens follow the direction (see DESIGN.md); the workspace still uses the old shadcn tokens and the 12 themes.

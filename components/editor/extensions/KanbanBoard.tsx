@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Kanban, Plus, X, GripVertical, Maximize2, Minimize2, Square } from 'lucide-react'
+import { Kanban, Plus, X, GripVertical, Maximize2, Minimize2, Square } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface Card {

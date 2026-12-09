@@ -25,7 +25,7 @@ import {
   ChevronUp,
   Clock,
   Zap,
-} from 'lucide-react'
+} from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { getAISettings, AI_PROMPTS } from '@/lib/ai/providers'

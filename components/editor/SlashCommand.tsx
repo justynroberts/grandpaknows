@@ -37,7 +37,7 @@ import {
   PieChart,
   Clock,
   Star,
-} from 'lucide-react'
+} from '@/components/icons'
 import type { Editor } from '@tiptap/core'
 
 interface CommandItem {

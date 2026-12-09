@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { BarChart3, X } from 'lucide-react'
+import { BarChart3, X } from '@/components/icons'
 
 interface ProgressBarComponentProps {
   node: {

@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { ImageIcon, Link, Upload, X } from 'lucide-react'
+import { ImageIcon, Link, Upload, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface ImageBlockComponentProps {

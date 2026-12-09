@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Sparkles } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { apiFetch } from '@/lib/api-client'
 

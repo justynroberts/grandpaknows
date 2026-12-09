@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Database, Plus, X, Trash2, Maximize2, Minimize2, Square } from 'lucide-react'
+import { Database, Plus, X, Trash2, Maximize2, Minimize2, Square } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface Row {

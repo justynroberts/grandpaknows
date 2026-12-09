@@ -1,4 +1,4 @@
-import { FileText, Plus } from 'lucide-react'
+import { FileText, Plus } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 

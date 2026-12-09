@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, ImageIcon, MoreHorizontal, Star, Keyboard, Sparkles, Trash2, Copy, Focus, X, Globe } from 'lucide-react'
+import { ChevronRight, ImageIcon, MoreHorizontal, Star, Keyboard, Sparkles, Trash2, Copy, Focus, X, Globe } from '@/components/icons'
 import { Editor } from '@/components/editor/Editor'
 import { Button } from '@/components/ui/button'
 import { EmojiPicker } from '@/components/EmojiPicker'

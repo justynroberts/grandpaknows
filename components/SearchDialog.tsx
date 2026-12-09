@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, FileText, Tag as TagIcon } from 'lucide-react'
+import { Search, FileText, Tag as TagIcon } from '@/components/icons'
 import {
   Dialog,
   DialogContent,

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Building2, Download, Loader2, Check, AlertCircle } from 'lucide-react'
+import { Building2, Download, Loader2, Check, AlertCircle } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { apiFetch } from '@/lib/api-client'
 

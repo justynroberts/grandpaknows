@@ -15,7 +15,7 @@ import {
   Check,
   Copy,
   X,
-} from 'lucide-react'
+} from '@/components/icons'
 import { CreateUserModal } from './CreateUserModal'
 
 interface AdminUser {

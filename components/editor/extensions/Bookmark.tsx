@@ -4,7 +4,7 @@ import { Node, mergeAttributes } from '@tiptap/core'
 import { safeLinkUrl } from '@/lib/safe-url'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Link2, ExternalLink, X } from 'lucide-react'
+import { Link2, ExternalLink, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface BookmarkComponentProps {

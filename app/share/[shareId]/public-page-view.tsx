@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@/components/icons'
 import { Editor } from '@/components/editor/Editor'
 import type { Page } from '@/lib/db/schema'
 

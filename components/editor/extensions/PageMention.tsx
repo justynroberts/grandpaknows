@@ -1,7 +1,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import Link from 'next/link'
-import { FileText } from 'lucide-react'
+import { FileText } from '@/components/icons'
 
 interface PageMentionComponentProps {
   node: {

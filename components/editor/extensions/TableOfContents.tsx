@@ -3,7 +3,7 @@
 import { Node } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import type { Editor } from '@tiptap/core'
-import { List } from 'lucide-react'
+import { List } from '@/components/icons'
 import { useEffect, useState } from 'react'
 
 interface Heading {

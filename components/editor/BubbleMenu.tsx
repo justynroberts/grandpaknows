@@ -26,7 +26,7 @@ import {
   Loader2,
   X,
   RefreshCw,
-} from 'lucide-react'
+} from '@/components/icons'
 import { cn } from '@/lib/utils'
 import { useState, useRef, useEffect } from 'react'
 import { getAISettings, AI_PROMPTS } from '@/lib/ai/providers'

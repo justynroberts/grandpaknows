@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Schibsted Grotesk Variable', 'system-ui', 'sans-serif'],
+        sans: ['Golos Text Variable', 'system-ui', 'sans-serif'],
         serif: ['Literata Variable', 'Georgia', 'serif'],
-        mono: ['Spline Sans Mono Variable', 'ui-monospace', 'monospace'],
+        mono: ['Azeret Mono Variable', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: 'hsl(var(--border))',

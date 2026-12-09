@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Moon, Sun, Monitor, Palette, Leaf, Waves, Sparkles, Coffee, Snowflake, Heart, Type, Maximize2 } from 'lucide-react'
+import { Moon, Sun, Monitor, Palette, Leaf, Waves, Sparkles, Coffee, Snowflake, Heart, Type, Maximize2 } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -119,7 +119,7 @@ export default function AppearancePage() {
   ]
 
   const fonts: FontOption[] = [
-    { value: 'grotesk', label: 'Schibsted Grotesk', className: 'font-grotesk', sample: 'The quick brown fox jumps over the lazy dog' },
+    { value: 'grotesk', label: 'Golos Text', className: 'font-grotesk', sample: 'The quick brown fox jumps over the lazy dog' },
     { value: 'literata', label: 'Literata', className: 'font-literata', sample: 'The quick brown fox jumps over the lazy dog' },
     { value: 'system', label: 'System', className: 'font-system', sample: 'The quick brown fox jumps over the lazy dog' },
   ]

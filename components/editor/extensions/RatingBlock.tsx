@@ -3,7 +3,7 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import { Star } from '@/components/icons'
 
 interface RatingBlockProps {
   node: {

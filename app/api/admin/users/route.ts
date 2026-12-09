@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { users, pages, workspaces } from '@/lib/db/schema'
 import { eq, count } from 'drizzle-orm'
 import { ulid } from 'ulid'
+import { randomInt } from 'crypto'
 import { logAdminAction } from '@/lib/admin-audit'
 
 // GET /api/admin/users — List all users with page count
@@ -111,8 +112,8 @@ export async function POST(request: Request) {
 function generateTempPassword(): string {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
   let pass = ''
-  for (let i = 0; i < 12; i++) {
-    pass += chars[Math.floor(Math.random() * chars.length)]
+  for (let i = 0; i < 16; i++) {
+    pass += chars[randomInt(chars.length)]
   }
   return pass
 }

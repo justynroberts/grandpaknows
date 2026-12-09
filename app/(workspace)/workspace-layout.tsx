@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Menu } from 'lucide-react'
+import { Menu } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { SearchDialog } from '@/components/SearchDialog'

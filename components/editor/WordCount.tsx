@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { Editor } from '@tiptap/core'
-import { FileText, Clock, Hash } from 'lucide-react'
+import { FileText, Clock, Hash } from '@/components/icons'
 
 interface WordCountProps {
   editor: Editor | null

@@ -17,7 +17,7 @@ import {
   LogOut,
   Star,
   GripVertical,
-} from 'lucide-react'
+} from '@/components/icons'
 import {
   DndContext,
   closestCenter,

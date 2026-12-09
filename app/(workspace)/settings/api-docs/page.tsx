@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Book, Copy, Check, ChevronDown, ChevronRight } from 'lucide-react'
+import { Book, Copy, Check, ChevronDown, ChevronRight } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 

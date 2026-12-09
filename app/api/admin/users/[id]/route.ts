@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { randomInt } from 'crypto'
 import { validateRequest, hashPassword } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { users } from '@/lib/db/schema'
@@ -160,7 +161,7 @@ function generateTempPassword(): string {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
   let pass = ''
   for (let i = 0; i < 12; i++) {
-    pass += chars[Math.floor(Math.random() * chars.length)]
+    pass += chars[randomInt(chars.length)]
   }
   return pass
 }

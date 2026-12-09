@@ -4,7 +4,7 @@ import { Node, mergeAttributes } from '@tiptap/core'
 import { safeFileUrl } from '@/lib/safe-url'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import { useState } from 'react'
-import { FileIcon, X, Download, Upload } from 'lucide-react'
+import { FileIcon, X, Download, Upload } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 interface FileBlockComponentProps {

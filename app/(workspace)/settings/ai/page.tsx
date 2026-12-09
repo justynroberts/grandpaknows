@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Bot, Key, Server, Cpu, Check, AlertCircle, Loader2, Sparkles, RefreshCw } from 'lucide-react'
+import { Bot, Key, Server, Cpu, Check, AlertCircle, Loader2, Sparkles, RefreshCw } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { apiFetch } from '@/lib/api-client'
