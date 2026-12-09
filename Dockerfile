@@ -15,8 +15,9 @@ ENV NEXT_PUBLIC_BASE_PATH=${NEXT_PUBLIC_BASE_PATH}
 
 RUN npm run build
 
-# Copy static assets to standalone directory
-RUN cp -r .next/static .next/standalone/.next/
+# The standalone server serves neither of these on its own: copy the build's
+# static assets and the public folder (logo, favicon) in beside it.
+RUN cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/public
 
 RUN chmod +x entrypoint.sh
 
