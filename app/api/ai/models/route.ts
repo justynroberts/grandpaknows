@@ -61,9 +61,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         models: [
-          { name: 'claude-sonnet-4-20250514', size: 0 },
-          { name: 'claude-opus-4-20250514', size: 0 },
-          { name: 'claude-3-5-haiku-20241022', size: 0 },
+          { name: 'claude-sonnet-5-5', size: 0 },
+          { name: 'claude-opus-5-5', size: 0 },
+          { name: 'claude-haiku-5-5', size: 0 },
+          { name: 'claude-fable-5-2', size: 0 },
         ],
       })
     }

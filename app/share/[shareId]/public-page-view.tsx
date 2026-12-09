@@ -88,7 +88,7 @@ export function PublicPageView({ page }: PublicPageViewProps) {
             <Link href="/" className="text-primary hover:underline">
               Grandpa Knows
             </Link>
-            {' '}— Knowledge. Free. Always.
+            {' '}— Put it somewhere safe. Grandpa knows where.
           </p>
         </div>
       </div>

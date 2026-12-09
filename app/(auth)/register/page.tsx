@@ -69,7 +69,7 @@ export default function RegisterPage() {
             <FileText className="h-10 w-10 text-primary" />
             <span className="ml-2 text-2xl font-bold">Grandpa Knows</span>
           </div>
-          <span className="text-sm text-muted-foreground mt-1">Knowledge. Free. Always.</span>
+          <span className="text-sm text-muted-foreground mt-1">Put it somewhere safe. Grandpa knows where.</span>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

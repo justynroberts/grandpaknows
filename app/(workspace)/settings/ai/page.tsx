@@ -44,7 +44,7 @@ export default function AISettingsPage() {
     provider: 'anthropic',
     apiKey: '',
     endpoint: '',
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
   })
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null)
@@ -62,7 +62,7 @@ export default function AISettingsPage() {
       icon: Sparkles,
       requiresKey: true,
       defaultEndpoint: 'https://api.anthropic.com',
-      models: ['claude-sonnet-4-20250514', 'claude-opus-4-20250514', 'claude-3-5-haiku-20241022'],
+      models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'],
     },
     {
       value: 'ollama',
@@ -242,7 +242,7 @@ export default function AISettingsPage() {
             className="w-full px-4 py-3 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <p className="text-xs text-muted-foreground mt-1">
-            Your API key is stored locally and never sent to our servers
+            Your API key is kept in this browser and sent through this server to the provider with each request. It is not stored or logged on the server.
           </p>
         </form>
       )}

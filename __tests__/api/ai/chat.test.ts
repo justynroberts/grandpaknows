@@ -176,7 +176,7 @@ describe('AI Chat API', () => {
       provider: 'anthropic',
       apiKey: 'test-api-key',
       endpoint: 'https://api.anthropic.com',
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-sonnet-5-5',
     }
 
     it('should return error when API key not provided', async () => {
@@ -197,7 +197,7 @@ describe('AI Chat API', () => {
         ok: true,
         json: () => Promise.resolve({
           content: [{ text: 'Hello from Claude!' }],
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-sonnet-5-5',
           usage: { input_tokens: 10, output_tokens: 20 },
         }),
       })

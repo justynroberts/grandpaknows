@@ -138,7 +138,7 @@ describe('AI Test API', () => {
       provider: 'anthropic',
       apiKey: 'test-api-key',
       endpoint: 'https://api.anthropic.com',
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-sonnet-5-5',
     }
 
     it('should return error when API key not provided', async () => {

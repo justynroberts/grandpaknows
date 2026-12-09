@@ -16,7 +16,7 @@ const splineSansMono = Spline_Sans_Mono({
 
 export const metadata: Metadata = {
   title: 'Grandpa Knows',
-  description: 'Knowledge. Free. Always. - Self-hosted documentation platform with block-based editing',
+  description: 'Put it somewhere safe. Grandpa knows where. A self-hosted knowledge base with a block editor.',
 }
 
 export default function RootLayout({
