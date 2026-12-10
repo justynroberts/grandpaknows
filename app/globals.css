@@ -8,10 +8,15 @@
    palette and mode, and the root layout inlines them (see <style id="gk-themes">). */
 @layer base {
   :root {
-    --font-sans: 'Golos Text Variable', system-ui, sans-serif;
+    /* Defaults; Settings > Appearance overrides these on <html> (lib/themes.ts). */
+    --font-ui: 'Golos Text Variable', system-ui, sans-serif;
+    --font-writing: var(--font-ui);
     --font-mono: 'Azeret Mono Variable', ui-monospace, monospace;
     --radius: 0.625rem;
+    --pane-radius: 16px;
     --glass-blur: 22px;
+    --tint-shift: 0;
+    --light-strength: 1;
     --glass-sat: 1.6;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -24,15 +29,15 @@
   body {
     @apply text-foreground;
     background-color: var(--page);
-    font-family: var(--font-sans);
+    font-family: var(--font-ui);
   }
 }
 
-/* Font families */
-/* Document faces. All three are bundled; none is fetched from a CDN. */
-.font-grotesk { font-family: 'Golos Text Variable', system-ui, sans-serif; }
-.font-literata { font-family: 'Literata Variable', Georgia, serif; }
-.font-system { font-family: system-ui, -apple-system, sans-serif; }
+/* The writing face (Settings > Appearance > Writing font). */
+.ProseMirror,
+.gk-writing {
+  font-family: var(--font-writing);
+}
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
@@ -830,8 +835,8 @@
 }
 .gk-stage {
   background-color: hsl(var(--background) / calc(var(--background-a) + 0.12));
-  -webkit-backdrop-filter: blur(28px) saturate(var(--glass-sat));
-  backdrop-filter: blur(28px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(var(--glass-sat));
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(var(--glass-sat));
 }
 @media (min-width: 768px) {
   .gk-shell {
@@ -839,11 +844,11 @@
     padding: 12px;
   }
   .gk-pane {
-    border-radius: 16px;
+    border-radius: var(--pane-radius);
     box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 30px 70px -40px var(--glass-lift);
   }
   .gk-stage {
-    border-radius: 16px;
+    border-radius: var(--pane-radius);
   }
 }
 @media (max-width: 767px) {
@@ -905,11 +910,11 @@
   width: 100%;
   max-width: 392px;
   padding: 34px 28px 24px;
-  border-radius: 18px;
+  border-radius: calc(var(--pane-radius) + 2px);
   border: 1px solid hsl(var(--border) / var(--border-a));
   background: hsl(var(--background) / var(--background-a));
-  -webkit-backdrop-filter: blur(30px) saturate(var(--glass-sat));
-  backdrop-filter: blur(30px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.35)) saturate(var(--glass-sat));
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.35)) saturate(var(--glass-sat));
   box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 40px 80px -40px var(--glass-lift);
   animation: gk-rise 640ms var(--ease-out) backwards;
 }
@@ -1189,9 +1194,141 @@
   to { transform: translateY(18px); }
 }
 
+/* --- Background styles (Settings > Appearance > Background) -------------- */
+.gk-aurora {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+[data-backdrop="aurora"] .gk-aurora {
+  display: block;
+}
+[data-backdrop="aurora"] .gk-glow-2,
+[data-backdrop="aurora"] .gk-glow-4 {
+  display: none;
+}
+[data-backdrop="aurora"] .gk-glow-1,
+[data-backdrop="aurora"] .gk-glow-3 {
+  opacity: calc(var(--glow-strength) * 0.45);
+}
+[data-backdrop="plain"] .gk-glow,
+[data-backdrop="plain"] .gk-aurora {
+  display: none;
+}
+[data-grain="off"] .gk-grain {
+  display: none;
+}
+
+/* Aurora: curtains of light with soft vertical rays, swaying slowly. */
+.gk-band {
+  position: absolute;
+  left: -30vw;
+  width: 160vw;
+  height: 62vh;
+  opacity: var(--glow-strength);
+  filter: blur(26px);
+  will-change: transform;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, #000 38%, #000 52%, transparent 100%),
+    repeating-linear-gradient(90deg, #000 0 2.5vw, rgba(0, 0, 0, 0.35) 4vw, #000 6.5vw);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, transparent 0%, #000 38%, #000 52%, transparent 100%),
+    repeating-linear-gradient(90deg, #000 0 2.5vw, rgba(0, 0, 0, 0.35) 4vw, #000 6.5vw);
+  mask-composite: intersect;
+}
+.gk-band-1 {
+  top: -14vh;
+  background: linear-gradient(90deg, transparent 4%, var(--glow-1) 22%, var(--glow-3) 46%, var(--glow-2) 70%, transparent 94%);
+  animation: gk-sway-1 23s ease-in-out infinite alternate;
+}
+.gk-band-2 {
+  top: 14vh;
+  background: linear-gradient(90deg, transparent 8%, var(--glow-2) 30%, var(--glow-4) 55%, var(--glow-1) 78%, transparent 96%);
+  opacity: calc(var(--glow-strength) * 0.75);
+  animation: gk-sway-2 31s ease-in-out infinite alternate;
+}
+.gk-band-3 {
+  top: 44vh;
+  background: linear-gradient(90deg, transparent 10%, var(--glow-3) 35%, var(--glow-1) 60%, transparent 90%);
+  opacity: calc(var(--glow-strength) * 0.5);
+  animation: gk-sway-3 37s ease-in-out infinite alternate;
+}
+@keyframes gk-sway-1 {
+  from { transform: translate3d(-8vw, 0, 0) skewY(-9deg) scaleY(0.9); }
+  to { transform: translate3d(8vw, 4vh, 0) skewY(-3deg) scaleY(1.25); }
+}
+@keyframes gk-sway-2 {
+  from { transform: translate3d(10vw, 2vh, 0) skewY(7deg) scaleY(1.1); }
+  to { transform: translate3d(-9vw, -3vh, 0) skewY(2deg) scaleY(0.85); }
+}
+@keyframes gk-sway-3 {
+  from { transform: translate3d(-6vw, 0, 0) skewY(-4deg) scaleY(0.8); }
+  to { transform: translate3d(7vw, -5vh, 0) skewY(5deg) scaleY(1.15); }
+}
+
+/* --- Glass detail (Settings > Appearance > Glass) ------------------------- */
+.gk-pane,
+.gk-rim {
+  isolation: isolate;
+}
+.gk-pane {
+  position: relative;
+}
+/* Edge light: a hairline that catches the light along the rim. */
+.gk-rim::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(165deg, var(--glass-shine), transparent 38%, transparent 72%, var(--glass-shine) 140%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Prism: the same hairline, iridescent and slowly shifting. */
+[data-edge="prism"] .gk-rim::after {
+  background: linear-gradient(115deg, var(--glow-1), var(--glow-2), var(--glow-3), var(--glow-4), var(--glow-1)) 0 0 / 300% 100%;
+  opacity: 0.6;
+  animation: gk-prism 16s linear infinite alternate;
+}
+[data-mode="dark"][data-edge="prism"] .gk-rim::after {
+  filter: saturate(1.4) brightness(1.35);
+}
+[data-edge="none"] .gk-rim::after {
+  display: none;
+}
+/* On phones the panes run edge to edge, so there is no rim to light. */
+@media (max-width: 767px) {
+  .gk-pane.gk-rim::after {
+    display: none;
+  }
+}
+@keyframes gk-prism {
+  to { background-position: 100% 0; }
+}
+/* Sheen: a faint reflection across the large panes. */
+[data-sheen="on"] .gk-pane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(128deg, var(--glass-shine) 0%, transparent 26%),
+    linear-gradient(308deg, var(--glass-shine) 0%, transparent 18%);
+  opacity: 0.32;
+}
+
 /* --- Motion settings ------------------------------------------------------ */
 /* "Calm" (Settings > Appearance) stills the background and page headers. */
 [data-motion="calm"] .gk-glow,
+[data-motion="calm"] .gk-band,
+[data-motion="calm"] .gk-rim::after,
 [data-motion="calm"] [class*="cover-"],
 [data-motion="calm"] [class*="cover-"]::before,
 [data-motion="calm"] [class*="cover-"]::after {

@@ -364,7 +364,7 @@ export function Sidebar({
   }
 
   return (
-    <div className="gk-pane glass w-72 h-full flex flex-col bg-card" data-tour="sidebar">
+    <div className="gk-pane gk-rim glass w-72 h-full flex flex-col bg-card" data-tour="sidebar">
       {/* Workspace Header */}
       <div className="p-3 pt-8 border-b">
         <DropdownMenu>

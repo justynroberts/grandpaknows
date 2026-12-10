@@ -20,7 +20,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     // Another tab changed the theme.
     const onStorage = (e: StorageEvent) => {
-      if (e.key === null || ['palette', 'mode', 'motion', 'font', 'theme'].includes(e.key)) applyTheme()
+      if (e.key === null || ['palette', 'mode', 'motion', 'font', 'theme', 'look'].includes(e.key)) applyTheme()
     }
     window.addEventListener('storage', onStorage)
 

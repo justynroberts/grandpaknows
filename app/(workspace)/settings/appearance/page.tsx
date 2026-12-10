@@ -2,11 +2,16 @@
 
 import { useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
-import { Moon, Sun, Monitor, Type, Maximize2, Check, Sparkles, Palette as PaletteIcon } from '@/components/icons'
+import {
+  Moon, Sun, Monitor, Type, Maximize2, Check, Sparkles, Waves, Activity, RotateCcw, Palette as PaletteIcon,
+} from '@/components/icons'
 import { cn } from '@/lib/utils'
-import { PALETTES, readChoice, saveChoice, type ModePreference, type MotionPreference } from '@/lib/themes'
+import {
+  PALETTES, TEXT_FONTS, MONO_FONTS, DEFAULT_LOOK,
+  readChoice, saveChoice, readLook, saveLook, resetLook,
+  type FontOption, type Look, type ModePreference, type MotionPreference,
+} from '@/lib/themes'
 
-type Font = 'grotesk' | 'literata' | 'system'
 type ContentWidth = 'narrow' | 'medium' | 'wide' | 'full'
 
 const MODES: { value: ModePreference; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -18,12 +23,6 @@ const MODES: { value: ModePreference; label: string; icon: React.ComponentType<{
 const MOTIONS: { value: MotionPreference; label: string; description: string }[] = [
   { value: 'full', label: 'Full', description: 'The background drifts and page headers move' },
   { value: 'calm', label: 'Calm', description: 'Everything holds still' },
-]
-
-const FONTS: { value: Font; label: string; className: string }[] = [
-  { value: 'grotesk', label: 'Golos Text', className: 'font-grotesk' },
-  { value: 'literata', label: 'Literata', className: 'font-literata' },
-  { value: 'system', label: 'System', className: 'font-system' },
 ]
 
 const WIDTHS: { value: ContentWidth; label: string; description: string }[] = [
@@ -116,12 +115,161 @@ function PalettePreview({ palette, mode }: { palette: string; mode: 'light' | 'd
   )
 }
 
+function Section({ icon: Icon, title, children, aside }: {
+  icon: React.ComponentType<{ className?: string }>
+  title: string
+  children: React.ReactNode
+  aside?: React.ReactNode
+}) {
+  return (
+    <section className="mt-12 first:mt-0">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <h2 className="flex items-center gap-2 text-lg font-medium">
+          <Icon className="h-5 w-5 text-muted-foreground" />
+          {title}
+        </h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** A row of mutually exclusive choices. */
+function Segmented<T extends string>({ label, value, options, onChange }: {
+  label: string
+  value: T
+  options: { value: T; label: string; icon?: React.ComponentType<{ className?: string }> }[]
+  onChange: (value: T, e: React.MouseEvent<HTMLElement>) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-lg border bg-card/60 p-1">
+      {options.map(({ value: v, label: l, icon: Icon }) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={value === v}
+          onClick={(e) => onChange(v, e)}
+          className={cn(
+            'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150',
+            value === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+          )}
+        >
+          {Icon && <Icon className="h-4 w-4" />}
+          {l}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** A labelled setting row: name and hint on the left, the control on the right. */
+function Row({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 border-b last:border-b-0">
+      <div className="min-w-0">
+        <label htmlFor={htmlFor} className="block text-sm font-medium">{label}</label>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      <div className="flex-shrink-0">{children}</div>
+    </div>
+  )
+}
+
+function Slider({ id, value, min, max, step = 1, unit, onChange }: {
+  id: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  unit: string
+  onChange: (value: number) => void
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-48 sm:w-56 accent-[hsl(var(--primary))]"
+      />
+      <span className="w-14 text-right font-mono text-xs tabular-nums text-muted-foreground">
+        {value > 0 && unit === 'pt' ? '+' : ''}{value}{unit === 'pt' ? '' : unit}
+      </span>
+    </div>
+  )
+}
+
+function Toggle({ id, checked, onChange }: { id: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        'relative inline-flex h-6 w-11 items-center rounded-full border transition-colors duration-150',
+        checked ? 'bg-primary border-primary' : 'bg-muted'
+      )}
+    >
+      <span
+        className={cn(
+          'inline-block h-4 w-4 rounded-full bg-background shadow transition-transform duration-150',
+          checked ? 'translate-x-6' : 'translate-x-1'
+        )}
+        style={{ backgroundColor: checked ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground) / 0.6)' }}
+      />
+    </button>
+  )
+}
+
+/** A grid of typefaces, each named in its own face. */
+function FontGrid({ label, fonts, value, sample, onChange }: {
+  label: string
+  fonts: FontOption[]
+  value: string
+  sample: string
+  onChange: (id: string) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+      {fonts.map(f => (
+        <button
+          key={f.id}
+          type="button"
+          role="radio"
+          aria-checked={value === f.id}
+          onClick={() => onChange(f.id)}
+          className={cn(
+            'gk-spot rounded-lg border bg-card/60 px-3 py-2.5 text-left transition-[border-color,box-shadow] duration-150',
+            value === f.id ? 'border-primary shadow-[0_0_0_1px_hsl(var(--primary))]' : 'hover:border-primary/40'
+          )}
+        >
+          <span className="flex items-center justify-between gap-2">
+            <span className="truncate text-[15px]" style={{ fontFamily: f.stack }}>{f.name}</span>
+            {value === f.id && <Check className="h-4 w-4 flex-shrink-0 text-primary" />}
+          </span>
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground" style={{ fontFamily: f.stack }}>
+            {sample}
+          </span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function AppearancePage() {
   const [palette, setPalette] = useState('amber')
   const [mode, setMode] = useState<ModePreference>('dark')
   const [resolved, setResolved] = useState<'light' | 'dark'>('dark')
   const [motion, setMotion] = useState<MotionPreference>('full')
-  const [font, setFont] = useState<Font>('grotesk')
+  const [look, setLook] = useState<Look>(DEFAULT_LOOK)
   const [contentWidth, setContentWidth] = useState<ContentWidth>('medium')
 
   const syncResolved = () =>
@@ -132,6 +280,7 @@ export default function AppearancePage() {
     setPalette(choice.palette)
     setMode(choice.mode)
     setMotion(choice.motion)
+    setLook(readLook())
     syncResolved()
 
     // Follow the system while the mode is System.
@@ -139,12 +288,10 @@ export default function AppearancePage() {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] })
 
     try {
-      const savedFont = localStorage.getItem('font')
-      setFont(savedFont === 'literata' || savedFont === 'merriweather' ? 'literata' : savedFont === 'system' ? 'system' : 'grotesk')
       const savedWidth = localStorage.getItem('contentWidth') as ContentWidth | null
       if (savedWidth && WIDTHS.some(w => w.value === savedWidth)) setContentWidth(savedWidth)
     } catch {
-      // Storage refused: keep the defaults.
+      // Storage refused: keep the default.
     }
     return () => observer.disconnect()
   }, [])
@@ -157,7 +304,7 @@ export default function AppearancePage() {
     })
   }
 
-  function chooseMode(e: React.MouseEvent<HTMLElement>, value: ModePreference) {
+  function chooseMode(value: ModePreference, e: React.MouseEvent<HTMLElement>) {
     if (value === mode) return
     sweep(e, () => {
       setMode(value)
@@ -171,15 +318,15 @@ export default function AppearancePage() {
     saveChoice('motion', value)
   }
 
-  function chooseFont(value: Font) {
-    setFont(value)
-    try {
-      localStorage.setItem('font', value)
-    } catch {
-      // Applies to this page only.
-    }
-    document.body.classList.remove('font-grotesk', 'font-literata', 'font-system')
-    document.body.classList.add(`font-${value}`)
+  /** Changes the look. Background colour changes sweep in like a theme change. */
+  function change(patch: Partial<Look>, e?: React.MouseEvent<HTMLElement>) {
+    const apply = () => setLook(saveLook(patch))
+    if (e) sweep(e, apply)
+    else apply()
+  }
+
+  function reset(e: React.MouseEvent<HTMLElement>) {
+    sweep(e, () => setLook(resetLook()))
   }
 
   function chooseWidth(value: ContentWidth) {
@@ -198,37 +345,30 @@ export default function AppearancePage() {
       selected ? 'border-primary shadow-[0_0_0_1px_hsl(var(--primary))]' : 'hover:border-primary/40'
     )
 
+  const panel = 'rounded-xl border bg-card/60 px-4'
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-12">
-      <h1 className="text-3xl font-bold mb-2">Appearance</h1>
-      <p className="text-muted-foreground mb-10">Pick a theme, light or dark, and how much moves.</p>
-
-      <section>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <h2 className="flex items-center gap-2 text-lg font-medium">
-            <PaletteIcon className="h-5 w-5 text-muted-foreground" />
-            Theme
-          </h2>
-          <div role="radiogroup" aria-label="Mode" className="inline-flex rounded-lg border bg-card/60 p-1">
-            {MODES.map(({ value, label, icon: Icon }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={mode === value}
-                onClick={(e) => chooseMode(e, value)}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150',
-                  mode === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">Appearance</h1>
+          <p className="text-muted-foreground">Theme, background, glass, type and motion. Changes apply as you make them.</p>
         </div>
+        <button
+          type="button"
+          onClick={reset}
+          className="flex items-center gap-1.5 rounded-lg border bg-card/60 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+        >
+          <RotateCcw className="h-4 w-4" />
+          Reset look
+        </button>
+      </div>
 
+      <Section
+        icon={PaletteIcon}
+        title="Theme"
+        aside={<Segmented label="Mode" value={mode} options={MODES} onChange={chooseMode} />}
+      >
         <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {PALETTES.map(p => (
             <button
@@ -248,13 +388,101 @@ export default function AppearancePage() {
             </button>
           ))}
         </div>
-      </section>
+      </Section>
 
-      <section className="mt-12">
-        <h2 className="flex items-center gap-2 text-lg font-medium mb-4">
-          <Sparkles className="h-5 w-5 text-muted-foreground" />
-          Motion
-        </h2>
+      <Section icon={Waves} title="Background">
+        <div className={panel}>
+          <Row label="Style" hint="Soft glows, aurora curtains, or a plain colour">
+            <Segmented
+              label="Background style"
+              value={look.backdrop}
+              options={[{ value: 'glow', label: 'Glow' }, { value: 'aurora', label: 'Aurora' }, { value: 'plain', label: 'Plain' }]}
+              onChange={(v, e) => change({ backdrop: v }, e)}
+            />
+          </Row>
+          <Row label="Colours" hint="Take the light from the theme, or a full spectrum">
+            <Segmented
+              label="Background colours"
+              value={look.lights}
+              options={[{ value: 'theme', label: 'Theme' }, { value: 'multi', label: 'Multicolour' }]}
+              onChange={(v, e) => change({ lights: v }, e)}
+            />
+          </Row>
+          <Row label="Intensity" htmlFor="light-strength" hint="How strongly the light shows through">
+            <Slider id="light-strength" value={look.lightStrength} min={0} max={150} step={5} unit="%" onChange={v => change({ lightStrength: v })} />
+          </Row>
+          <Row label="Grain" htmlFor="grain" hint="A fine texture that stops large areas banding">
+            <Toggle id="grain" checked={look.grain} onChange={v => change({ grain: v })} />
+          </Row>
+        </div>
+      </Section>
+
+      <Section icon={Sparkles} title="Glass">
+        <div className={panel}>
+          <Row label="Blur" htmlFor="glass-blur" hint="How much the glass softens what is behind it">
+            <Slider id="glass-blur" value={look.glassBlur} min={0} max={40} unit="px" onChange={v => change({ glassBlur: v })} />
+          </Row>
+          <Row label="Transparency" htmlFor="glass-tint" hint="Lower is clearer, higher is more solid">
+            <Slider id="glass-tint" value={look.glassTint} min={-30} max={30} unit="pt" onChange={v => change({ glassTint: v })} />
+          </Row>
+          <Row label="Edges" hint="The hairline of light around panels and menus">
+            <Segmented
+              label="Glass edges"
+              value={look.edge}
+              options={[{ value: 'none', label: 'None' }, { value: 'light', label: 'Light' }, { value: 'prism', label: 'Prism' }]}
+              onChange={v => change({ edge: v })}
+            />
+          </Row>
+          <Row label="Sheen" htmlFor="sheen" hint="A faint reflection across the large panels">
+            <Toggle id="sheen" checked={look.sheen} onChange={v => change({ sheen: v })} />
+          </Row>
+        </div>
+      </Section>
+
+      <Section icon={Type} title="Fonts">
+        <h3 className="text-sm font-medium mb-2">Interface</h3>
+        <FontGrid label="Interface font" fonts={TEXT_FONTS} value={look.uiFont} sample="Search, Settings, Trash" onChange={id => change({ uiFont: id })} />
+        <h3 className="text-sm font-medium mt-6 mb-2">Writing</h3>
+        <FontGrid label="Writing font" fonts={TEXT_FONTS} value={look.writingFont} sample="The spare keys are in the blue tin" onChange={id => change({ writingFont: id })} />
+        <h3 className="text-sm font-medium mt-6 mb-2">Code and data</h3>
+        <FontGrid label="Code font" fonts={MONO_FONTS} value={look.monoFont} sample="oven: 200C  time: 40m" onChange={id => change({ monoFont: id })} />
+      </Section>
+
+      <Section icon={Maximize2} title="Layout">
+        <div className={cn(panel, 'mb-4')}>
+          <Row label="Text size" htmlFor="text-size" hint="Scales the whole interface">
+            <Slider id="text-size" value={look.textSize} min={14} max={19} unit="px" onChange={v => change({ textSize: v })} />
+          </Row>
+          <Row label="Corners">
+            <Segmented
+              label="Corners"
+              value={look.corners}
+              options={[{ value: 'sharp', label: 'Sharp' }, { value: 'soft', label: 'Soft' }, { value: 'round', label: 'Round' }]}
+              onChange={v => change({ corners: v })}
+            />
+          </Row>
+        </div>
+        <h3 className="text-sm font-medium mb-2">Content width</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {WIDTHS.map(({ value, label, description }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => chooseWidth(value)}
+              aria-pressed={contentWidth === value}
+              className={cn(optionClass(contentWidth === value), 'px-4 py-3 flex flex-col items-start gap-1')}
+            >
+              <span className="flex w-full items-center justify-between text-sm font-medium">
+                {label}
+                {contentWidth === value && <Check className="h-4 w-4 text-primary" />}
+              </span>
+              <span className="text-xs text-muted-foreground">{description}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section icon={Activity} title="Motion">
         <div role="radiogroup" aria-label="Motion" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {MOTIONS.map(({ value, label, description }) => (
             <button
@@ -276,57 +504,7 @@ export default function AppearancePage() {
         <p className="mt-2 text-xs text-muted-foreground">
           If your system asks for reduced motion, Grandpa Knows holds still whatever you choose here.
         </p>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="flex items-center gap-2 text-lg font-medium mb-4">
-          <Type className="h-5 w-5 text-muted-foreground" />
-          Font
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {FONTS.map(({ value, label, className }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => chooseFont(value)}
-              aria-pressed={font === value}
-              className={cn(optionClass(font === value), 'px-4 py-3 flex flex-col items-start gap-1')}
-            >
-              <span className="flex w-full items-center justify-between text-sm font-medium">
-                {label}
-                {font === value && <Check className="h-4 w-4 text-primary" />}
-              </span>
-              <span className={cn('text-xs text-muted-foreground truncate w-full', className)}>
-                The quick brown fox jumps over the lazy dog
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="flex items-center gap-2 text-lg font-medium mb-4">
-          <Maximize2 className="h-5 w-5 text-muted-foreground" />
-          Content width
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {WIDTHS.map(({ value, label, description }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => chooseWidth(value)}
-              aria-pressed={contentWidth === value}
-              className={cn(optionClass(contentWidth === value), 'px-4 py-3 flex flex-col items-start gap-1')}
-            >
-              <span className="flex w-full items-center justify-between text-sm font-medium">
-                {label}
-                {contentWidth === value && <Check className="h-4 w-4 text-primary" />}
-              </span>
-              <span className="text-xs text-muted-foreground">{description}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      </Section>
     </div>
   )
 }

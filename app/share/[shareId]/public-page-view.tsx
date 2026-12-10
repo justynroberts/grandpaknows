@@ -71,7 +71,7 @@ export function PublicPageView({ page }: PublicPageViewProps) {
         <div className="flex items-start gap-4 mb-6">
           <span className="text-4xl">{page.icon || '📄'}</span>
           <div className="flex-1">
-            <h1 className="text-4xl font-bold">{page.title}</h1>
+            <h1 className="gk-writing text-4xl font-bold">{page.title}</h1>
           </div>
         </div>
 

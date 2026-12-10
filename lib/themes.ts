@@ -157,15 +157,26 @@ function tokens(t: Tones, mode: Mode): Record<string, string> {
     'glow-4': t.glow[3],
     'glass-shine': mode === 'light' ? 'rgba(255, 255, 255, 0.75)' : 'rgba(255, 255, 255, 0.1)',
     'glass-lift': mode === 'light' ? 'rgba(40, 30, 20, 0.1)' : 'rgba(0, 0, 0, 0.35)',
-    'glow-strength': mode === 'light' ? '0.85' : '0.75',
+    'glow-strength': `calc(${mode === 'light' ? 0.85 : 0.75} * var(--light-strength, 1))`,
   }
-  for (const [name, value] of Object.entries(ALPHA[mode])) vars[`${name}-a`] = String(value)
+  for (const [name, value] of Object.entries(ALPHA[mode])) {
+    // Surfaces move with the Transparency setting; edges and fields do not.
+    vars[`${name}-a`] = name === 'border' || name === 'input'
+      ? String(value)
+      : `clamp(0.03, calc(${value} + var(--tint-shift, 0)), 1)`
+  }
   return vars
 }
 
 function block(selector: string, vars: Record<string, string>, colorScheme: Mode): string {
   const body = Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')
   return `${selector}{${body};color-scheme:${colorScheme}}`
+}
+
+/** The "Multicolour" light setting: a full spectrum whatever the palette. */
+const SPECTRUM: Record<Mode, [string, string, string, string]> = {
+  light: ['#7ed6ee', '#f4a0cc', '#b9a6f6', '#a5e6a4'],
+  dark: ['#0f86a0', '#a8246e', '#5230a8', '#1f8f50'],
 }
 
 /** Every palette in both modes. The default also applies before any choice is made. */
@@ -177,8 +188,107 @@ export function themeCss(): string {
       out.push(block(`[data-palette="${p.id}"][data-mode="${mode}"]`, tokens(p[mode], mode), mode))
     }
   }
+  for (const mode of ['light', 'dark'] as const) {
+    const g = SPECTRUM[mode]
+    out.push(`html[data-lights="multi"][data-mode="${mode}"]{--glow-1:${g[0]};--glow-2:${g[1]};--glow-3:${g[2]};--glow-4:${g[3]}}`)
+  }
   return out.join('\n')
 }
+
+/* ---------------------------------------------------------------------------
+   The rest of Settings > Appearance: fonts, size, corners, background, glass.
+   Saved together as JSON under the "look" key.
+   ------------------------------------------------------------------------- */
+
+export interface FontOption {
+  id: string
+  name: string
+  stack: string
+  kind: 'sans' | 'serif' | 'mono' | 'system'
+}
+
+const sans = (family: string) => `'${family} Variable', system-ui, sans-serif`
+const serif = (family: string) => `'${family} Variable', Georgia, serif`
+const mono = (family: string) => `'${family} Variable', ui-monospace, monospace`
+
+/** Google Fonts families, bundled through @fontsource-variable (see app/layout.tsx). */
+export const TEXT_FONTS: FontOption[] = [
+  { id: 'golos', name: 'Golos Text', stack: sans('Golos Text'), kind: 'sans' },
+  { id: 'schibsted', name: 'Schibsted Grotesk', stack: sans('Schibsted Grotesk'), kind: 'sans' },
+  { id: 'familjen', name: 'Familjen Grotesk', stack: sans('Familjen Grotesk'), kind: 'sans' },
+  { id: 'gantari', name: 'Gantari', stack: sans('Gantari'), kind: 'sans' },
+  { id: 'geologica', name: 'Geologica', stack: sans('Geologica'), kind: 'sans' },
+  { id: 'atkinson', name: 'Atkinson Hyperlegible', stack: sans('Atkinson Hyperlegible Next'), kind: 'sans' },
+  { id: 'literata', name: 'Literata', stack: serif('Literata'), kind: 'serif' },
+  { id: 'petrona', name: 'Petrona', stack: serif('Petrona'), kind: 'serif' },
+  { id: 'brygada', name: 'Brygada 1918', stack: serif('Brygada 1918'), kind: 'serif' },
+  { id: 'piazzolla', name: 'Piazzolla', stack: serif('Piazzolla'), kind: 'serif' },
+  { id: 'besley', name: 'Besley', stack: serif('Besley'), kind: 'serif' },
+  { id: 'system', name: 'System', stack: 'system-ui, -apple-system, sans-serif', kind: 'system' },
+]
+
+export const MONO_FONTS: FontOption[] = [
+  { id: 'azeret', name: 'Azeret Mono', stack: mono('Azeret Mono'), kind: 'mono' },
+  { id: 'martian', name: 'Martian Mono', stack: mono('Martian Mono'), kind: 'mono' },
+  { id: 'redhat', name: 'Red Hat Mono', stack: mono('Red Hat Mono'), kind: 'mono' },
+  { id: 'spline', name: 'Spline Sans Mono', stack: mono('Spline Sans Mono'), kind: 'mono' },
+]
+
+export interface Look {
+  uiFont: string
+  writingFont: string
+  monoFont: string
+  /** Root text size in px. */
+  textSize: number
+  corners: 'sharp' | 'soft' | 'round'
+  backdrop: 'glow' | 'aurora' | 'plain'
+  lights: 'theme' | 'multi'
+  /** Background light, percent. */
+  lightStrength: number
+  grain: boolean
+  /** Glass blur in px. */
+  glassBlur: number
+  /** Percentage points added to every surface's opacity. */
+  glassTint: number
+  edge: 'none' | 'light' | 'prism'
+  sheen: boolean
+}
+
+export const DEFAULT_LOOK: Look = {
+  uiFont: 'golos',
+  writingFont: 'golos',
+  monoFont: 'azeret',
+  textSize: 16,
+  corners: 'soft',
+  backdrop: 'glow',
+  lights: 'theme',
+  lightStrength: 100,
+  grain: true,
+  glassBlur: 22,
+  glassTint: 0,
+  edge: 'light',
+  sheen: true,
+}
+
+type Rule = { options: string[] } | { min: number; max: number } | { bool: true }
+
+export const LOOK_RULES: Record<keyof Look, Rule> = {
+  uiFont: { options: TEXT_FONTS.map(f => f.id) },
+  writingFont: { options: TEXT_FONTS.map(f => f.id) },
+  monoFont: { options: MONO_FONTS.map(f => f.id) },
+  textSize: { min: 14, max: 19 },
+  corners: { options: ['sharp', 'soft', 'round'] },
+  backdrop: { options: ['glow', 'aurora', 'plain'] },
+  lights: { options: ['theme', 'multi'] },
+  lightStrength: { min: 0, max: 150 },
+  grain: { bool: true },
+  glassBlur: { min: 0, max: 40 },
+  glassTint: { min: -30, max: 30 },
+  edge: { options: ['none', 'light', 'prism'] },
+  sheen: { bool: true },
+}
+
+const STACKS: Record<string, string> = Object.fromEntries([...TEXT_FONTS, ...MONO_FONTS].map(f => [f.id, f.stack]))
 
 /** The old single "theme" setting, mapped onto a palette and a mode. */
 export const LEGACY_THEMES: Record<string, [string, ModePreference]> = {
@@ -208,7 +318,16 @@ export interface ThemeChoice {
  * must therefore stay self-contained: no imports, no closures over module scope
  * apart from its arguments.
  */
-function applySaved(ids: string[], legacy: Record<string, [string, string]>, fallbackPalette: string, fallbackMode: string) {
+function applySaved(
+  ids: string[],
+  legacy: Record<string, [string, string]>,
+  fallbackPalette: string,
+  fallbackMode: string,
+  defaults: Record<string, unknown>,
+  rules: Record<string, { options?: string[]; min?: number; max?: number; bool?: boolean }>,
+  stacks: Record<string, string>,
+  override?: Record<string, unknown> | null
+): Record<string, unknown> {
   var root = document.documentElement
   var store: Storage | null = null
   try { store = window.localStorage } catch (e) { store = null }
@@ -232,20 +351,90 @@ function applySaved(ids: string[], legacy: Record<string, [string, string]>, fal
   root.classList.toggle('dark', resolved === 'dark')
   root.setAttribute('data-motion', get('motion') === 'calm' ? 'calm' : 'full')
 
-  var font = get('font')
-  var face = (font === 'literata' || font === 'merriweather') ? 'literata' : (font === 'system' ? 'system' : 'grotesk')
-  if (document.body) {
-    document.body.classList.remove('font-grotesk', 'font-literata', 'font-system')
-    document.body.classList.add('font-' + face)
+  // The rest of the look, checked field by field against the rules.
+  var saved: Record<string, unknown> | null = override || null
+  if (!saved) {
+    try { saved = JSON.parse(get('look') || 'null') } catch (e) { saved = null }
   }
+  var look: Record<string, unknown> = {}
+  for (var key in defaults) {
+    var rule = rules[key]
+    var v = saved && typeof saved === 'object' ? (saved as Record<string, unknown>)[key] : undefined
+    if (rule.options) look[key] = typeof v === 'string' && rule.options.indexOf(v) !== -1 ? v : defaults[key]
+    else if (rule.bool) look[key] = typeof v === 'boolean' ? v : defaults[key]
+    else look[key] = typeof v === 'number' && isFinite(v) ? Math.min(rule.max as number, Math.max(rule.min as number, v)) : defaults[key]
+  }
+  // The old single font setting changed the writing face.
+  if (!saved) {
+    var font = get('font')
+    if (font === 'literata' || font === 'merriweather') look.writingFont = 'literata'
+    if (font === 'system') { look.uiFont = 'system'; look.writingFont = 'system' }
+  }
+
+  var css = root.style
+  css.setProperty('--font-ui', stacks[look.uiFont as string])
+  css.setProperty('--font-writing', stacks[look.writingFont as string])
+  css.setProperty('--font-mono', stacks[look.monoFont as string])
+  css.fontSize = look.textSize + 'px'
+  var corners = look.corners === 'sharp' ? ['0.375rem', '10px'] : look.corners === 'round' ? ['0.875rem', '22px'] : ['0.625rem', '16px']
+  css.setProperty('--radius', corners[0])
+  css.setProperty('--pane-radius', corners[1])
+  css.setProperty('--glass-blur', look.glassBlur + 'px')
+  css.setProperty('--tint-shift', String((look.glassTint as number) / 100))
+  css.setProperty('--light-strength', String((look.lightStrength as number) / 100))
+  root.setAttribute('data-backdrop', look.backdrop as string)
+  root.setAttribute('data-lights', look.lights as string)
+  root.setAttribute('data-edge', look.edge as string)
+  root.setAttribute('data-sheen', look.sheen ? 'on' : 'off')
+  root.setAttribute('data-grain', look.grain ? 'on' : 'off')
+  return look
 }
 
 const IDS = PALETTES.map(p => p.id)
 
-export const themeScript = `(function(){try{(${applySaved.toString()})(${JSON.stringify(IDS)},${JSON.stringify(LEGACY_THEMES)},${JSON.stringify(DEFAULT_PALETTE)},${JSON.stringify(DEFAULT_MODE)})}catch(e){}})();`
+const ARGS = [IDS, LEGACY_THEMES, DEFAULT_PALETTE, DEFAULT_MODE, DEFAULT_LOOK, LOOK_RULES, STACKS].map(a => JSON.stringify(a)).join(',')
 
-export function applyTheme() {
-  applySaved(IDS, LEGACY_THEMES, DEFAULT_PALETTE, DEFAULT_MODE)
+export const themeScript = `(function(){try{(${applySaved.toString()})(${ARGS})}catch(e){}})();`
+
+/** Set when storage refuses a save, so the choice still holds for this page. */
+let unsavedLook: Partial<Look> | null = null
+
+export function applyTheme(): Look {
+  return applySaved(
+    IDS, LEGACY_THEMES, DEFAULT_PALETTE, DEFAULT_MODE,
+    DEFAULT_LOOK as unknown as Record<string, unknown>, LOOK_RULES, STACKS, unsavedLook
+  ) as unknown as Look
+}
+
+/** The current look, checked and with defaults filled in. */
+export function readLook(): Look {
+  return applyTheme()
+}
+
+/** Changes part of the look, saves it and applies it. */
+export function saveLook(patch: Partial<Look>): Look {
+  const next = { ...readLook(), ...patch }
+  try {
+    window.localStorage.setItem('look', JSON.stringify(next))
+    unsavedLook = null
+  } catch {
+    unsavedLook = next
+  }
+  return applyTheme()
+}
+
+/** Back to the defaults for everything on the Appearance screen except palette and mode. */
+export function resetLook(): Look {
+  try {
+    window.localStorage.removeItem('look')
+    window.localStorage.removeItem('font')
+  } catch {
+    // Nothing saved to clear.
+  }
+  unsavedLook = { ...DEFAULT_LOOK }
+  const look = applyTheme()
+  unsavedLook = null
+  return look
 }
 
 export function readChoice(): ThemeChoice {

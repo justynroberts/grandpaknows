@@ -300,9 +300,12 @@ function WorkspaceContent({
           }}
         />
       </div>
-      <main className="gk-pane gk-stage flex-1 min-w-0 overflow-auto pt-14 md:pt-0">
-        <div ref={stageRef} className="gk-enter min-h-full">
-          {children}
+      {/* The pane itself does not scroll, so its edge light and sheen stay put. */}
+      <main className="gk-pane gk-stage gk-rim flex-1 min-w-0 overflow-hidden">
+        <div className="h-full overflow-auto pt-14 md:pt-0" data-stage-scroll>
+          <div ref={stageRef} className="gk-enter min-h-full">
+            {children}
+          </div>
         </div>
       </main>
 

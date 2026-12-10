@@ -11,9 +11,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Golos Text Variable', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-ui)'],
         serif: ['Literata Variable', 'Georgia', 'serif'],
-        mono: ['Azeret Mono Variable', 'ui-monospace', 'monospace'],
+        mono: ['var(--font-mono)'],
       },
       colors: {
         border: 'hsl(var(--border) / calc(var(--border-a, 1) * <alpha-value>))',

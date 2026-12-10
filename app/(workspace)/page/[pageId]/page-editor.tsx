@@ -517,7 +517,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
                 contentEditable
                 suppressContentEditableWarning
                 onBlur={handleTitleChange}
-                className="text-3xl md:text-4xl font-bold outline-none break-words"
+                className="gk-writing text-3xl md:text-4xl font-bold outline-none break-words"
                 data-testid="page-title"
               >
                 {page.title}

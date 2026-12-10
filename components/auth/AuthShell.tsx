@@ -18,7 +18,7 @@ export function AuthShell({
 }) {
   return (
     <div className="gk-auth">
-      <main className="gk-auth-panel">
+      <main className="gk-auth-panel gk-rim">
         <h1 className="gk-auth-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="gk-auth-lockup gk-auth-lockup-light" src={apiUrl('/brand/lockup-light.svg')} alt="Grandpa Knows" width={218} height={50} />

@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { ThemeProvider, themeScript } from '@/components/ThemeProvider'
-import { PALETTES, themeCss, LEGACY_THEMES, saveChoice } from '@/lib/themes'
+import { PALETTES, themeCss, LEGACY_THEMES, saveChoice, readLook, saveLook, resetLook, DEFAULT_LOOK } from '@/lib/themes'
 
 let store: Record<string, string> = {}
 const localStorageMock = {
@@ -45,6 +45,7 @@ describe('ThemeProvider', () => {
     document.documentElement.removeAttribute('data-mode')
     document.documentElement.removeAttribute('data-motion')
     document.body.className = ''
+    document.documentElement.removeAttribute('style')
   })
 
   it('renders children', () => {
@@ -109,14 +110,68 @@ describe('ThemeProvider', () => {
     expect(root().getAttribute('data-motion')).toBe('calm')
   })
 
-  it('applies the default face, and maps a retired serif onto Literata', () => {
+  it('applies the default fonts, and maps a retired serif onto the writing face', () => {
     renderProvider()
-    expect(document.body.classList.contains('font-grotesk')).toBe(true)
+    expect(root().style.getPropertyValue('--font-ui')).toContain('Golos Text')
+    expect(root().style.getPropertyValue('--font-writing')).toContain('Golos Text')
 
     store = { font: 'merriweather' }
     renderProvider()
-    expect(document.body.classList.contains('font-literata')).toBe(true)
-    expect(document.body.classList.contains('font-grotesk')).toBe(false)
+    expect(root().style.getPropertyValue('--font-writing')).toContain('Literata')
+    expect(root().style.getPropertyValue('--font-ui')).toContain('Golos Text')
+  })
+
+  it('applies a saved look', () => {
+    store = {
+      look: JSON.stringify({
+        uiFont: 'gantari', writingFont: 'petrona', monoFont: 'martian', textSize: 18, corners: 'round',
+        backdrop: 'aurora', lights: 'multi', lightStrength: 50, grain: false, glassBlur: 8, glassTint: -20, edge: 'prism', sheen: false,
+      }),
+    }
+    renderProvider()
+    const r = root()
+    expect(r.style.getPropertyValue('--font-ui')).toContain('Gantari')
+    expect(r.style.getPropertyValue('--font-writing')).toContain('Petrona')
+    expect(r.style.getPropertyValue('--font-mono')).toContain('Martian Mono')
+    expect(r.style.fontSize).toBe('18px')
+    expect(r.style.getPropertyValue('--pane-radius')).toBe('22px')
+    expect(r.style.getPropertyValue('--glass-blur')).toBe('8px')
+    expect(r.style.getPropertyValue('--tint-shift')).toBe('-0.2')
+    expect(r.style.getPropertyValue('--light-strength')).toBe('0.5')
+    expect(r.getAttribute('data-backdrop')).toBe('aurora')
+    expect(r.getAttribute('data-lights')).toBe('multi')
+    expect(r.getAttribute('data-edge')).toBe('prism')
+    expect(r.getAttribute('data-sheen')).toBe('off')
+    expect(r.getAttribute('data-grain')).toBe('off')
+  })
+
+  it('ignores bad look values field by field and clamps numbers', () => {
+    store = { look: JSON.stringify({ uiFont: 'comic-sans', textSize: 99, glassBlur: -5, edge: 7, backdrop: 'aurora' }) }
+    renderProvider()
+    const look = readLook()
+    expect(look.uiFont).toBe(DEFAULT_LOOK.uiFont)
+    expect(look.textSize).toBe(19)
+    expect(look.glassBlur).toBe(0)
+    expect(look.edge).toBe(DEFAULT_LOOK.edge)
+    expect(look.backdrop).toBe('aurora')
+  })
+
+  it('survives a look that is not JSON', () => {
+    store = { look: '{not json' }
+    renderProvider()
+    expect(readLook()).toEqual(DEFAULT_LOOK)
+  })
+
+  it('saveLook merges, stores and applies; resetLook clears', () => {
+    renderProvider()
+    saveLook({ backdrop: 'plain' })
+    saveLook({ edge: 'none' })
+    expect(JSON.parse(store.look)).toMatchObject({ backdrop: 'plain', edge: 'none' })
+    expect(root().getAttribute('data-backdrop')).toBe('plain')
+    resetLook()
+    expect(store.look).toBeUndefined()
+    expect(root().getAttribute('data-backdrop')).toBe(DEFAULT_LOOK.backdrop)
+    expect(root().getAttribute('data-edge')).toBe(DEFAULT_LOOK.edge)
   })
 
   it('saveChoice stores and applies at once', () => {
@@ -157,7 +212,7 @@ describe('themeCss', () => {
   })
 
   it('gives each block the full token set', () => {
-    const blocks = css.split('\n')
+    const blocks = css.split('\n').filter(b => !b.startsWith('html[data-lights'))
     expect(blocks).toHaveLength(PALETTES.length * 2 + 1)
     for (const block of blocks) {
       for (const token of ['--page:', '--background:', '--foreground:', '--primary:', '--border:', '--glow-1:', '--card-a:']) {
