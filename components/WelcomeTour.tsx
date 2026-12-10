@@ -165,7 +165,7 @@ export function WelcomeTour({ onComplete }: WelcomeTourProps) {
 
       {/* Tooltip */}
       <div
-        className="fixed z-[10000] w-80 bg-card border rounded-lg shadow-xl p-4"
+        className="fixed z-[10000] w-80 bg-popover border rounded-xl p-4"
         style={tooltipStyle}
       >
         <button

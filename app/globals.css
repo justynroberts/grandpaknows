@@ -2,259 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* MIT License - Copyright (c) fintonlabs.com */
+
+/* Colour tokens are not defined here. lib/themes.ts derives them for every
+   palette and mode, and the root layout inlines them (see <style id="gk-themes">). */
 @layer base {
   :root {
     --font-sans: 'Golos Text Variable', system-ui, sans-serif;
     --font-mono: 'Azeret Mono Variable', ui-monospace, monospace;
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 0 0% 7%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-  }
-
-  /* Sepia Theme - warm, paper-like */
-  .sepia {
-    --background: 39 35% 93%;
-    --foreground: 30 20% 15%;
-    --card: 39 30% 90%;
-    --card-foreground: 30 20% 15%;
-    --popover: 39 30% 90%;
-    --popover-foreground: 30 20% 15%;
-    --primary: 30 60% 35%;
-    --primary-foreground: 39 35% 95%;
-    --secondary: 39 25% 85%;
-    --secondary-foreground: 30 20% 20%;
-    --muted: 39 20% 88%;
-    --muted-foreground: 30 15% 45%;
-    --accent: 39 30% 82%;
-    --accent-foreground: 30 20% 15%;
-    --destructive: 0 65% 50%;
-    --destructive-foreground: 39 35% 95%;
-    --border: 39 20% 80%;
-    --input: 39 20% 85%;
-    --ring: 30 60% 35%;
-  }
-
-  /* Nord Theme - arctic, north-bluish */
-  .nord {
-    --background: 220 16% 22%;
-    --foreground: 218 27% 92%;
-    --card: 220 16% 18%;
-    --card-foreground: 218 27% 92%;
-    --popover: 220 16% 18%;
-    --popover-foreground: 218 27% 92%;
-    --primary: 193 43% 67%;
-    --primary-foreground: 220 16% 18%;
-    --secondary: 220 16% 28%;
-    --secondary-foreground: 218 27% 92%;
-    --muted: 220 16% 28%;
-    --muted-foreground: 219 28% 66%;
-    --accent: 210 34% 63%;
-    --accent-foreground: 220 16% 18%;
-    --destructive: 354 42% 56%;
-    --destructive-foreground: 218 27% 92%;
-    --border: 220 16% 32%;
-    --input: 220 16% 28%;
-    --ring: 193 43% 67%;
-  }
-
-  /* Dracula Theme - dark purple */
-  .dracula {
-    --background: 231 15% 18%;
-    --foreground: 60 30% 96%;
-    --card: 232 14% 15%;
-    --card-foreground: 60 30% 96%;
-    --popover: 232 14% 15%;
-    --popover-foreground: 60 30% 96%;
-    --primary: 265 89% 78%;
-    --primary-foreground: 231 15% 18%;
-    --secondary: 232 14% 25%;
-    --secondary-foreground: 60 30% 96%;
-    --muted: 232 14% 25%;
-    --muted-foreground: 228 8% 55%;
-    --accent: 326 100% 74%;
-    --accent-foreground: 231 15% 18%;
-    --destructive: 0 100% 67%;
-    --destructive-foreground: 60 30% 96%;
-    --border: 232 14% 28%;
-    --input: 232 14% 25%;
-    --ring: 265 89% 78%;
-  }
-
-  /* Solarized Dark */
-  .solarized-dark {
-    --background: 192 100% 11%;
-    --foreground: 186 8% 55%;
-    --card: 192 81% 14%;
-    --card-foreground: 186 8% 55%;
-    --popover: 192 81% 14%;
-    --popover-foreground: 186 8% 55%;
-    --primary: 175 59% 40%;
-    --primary-foreground: 192 100% 11%;
-    --secondary: 192 81% 18%;
-    --secondary-foreground: 186 8% 55%;
-    --muted: 192 81% 18%;
-    --muted-foreground: 186 8% 45%;
-    --accent: 68 100% 30%;
-    --accent-foreground: 192 100% 11%;
-    --destructive: 1 71% 52%;
-    --destructive-foreground: 186 8% 55%;
-    --border: 192 81% 20%;
-    --input: 192 81% 18%;
-    --ring: 175 59% 40%;
-  }
-
-  /* Solarized Light */
-  .solarized-light {
-    --background: 44 87% 94%;
-    --foreground: 192 81% 14%;
-    --card: 44 87% 91%;
-    --card-foreground: 192 81% 14%;
-    --popover: 44 87% 91%;
-    --popover-foreground: 192 81% 14%;
-    --primary: 175 59% 40%;
-    --primary-foreground: 44 87% 94%;
-    --secondary: 44 60% 85%;
-    --secondary-foreground: 192 81% 14%;
-    --muted: 44 60% 88%;
-    --muted-foreground: 192 81% 30%;
-    --accent: 44 50% 82%;
-    --accent-foreground: 192 81% 14%;
-    --destructive: 1 71% 52%;
-    --destructive-foreground: 44 87% 94%;
-    --border: 44 50% 80%;
-    --input: 44 60% 85%;
-    --ring: 175 59% 40%;
-  }
-
-  /* Ocean Theme - deep blue */
-  .ocean {
-    --background: 210 50% 12%;
-    --foreground: 200 20% 90%;
-    --card: 210 50% 15%;
-    --card-foreground: 200 20% 90%;
-    --popover: 210 50% 15%;
-    --popover-foreground: 200 20% 90%;
-    --primary: 199 89% 48%;
-    --primary-foreground: 210 50% 12%;
-    --secondary: 210 45% 20%;
-    --secondary-foreground: 200 20% 90%;
-    --muted: 210 45% 20%;
-    --muted-foreground: 200 15% 55%;
-    --accent: 187 100% 42%;
-    --accent-foreground: 210 50% 12%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 200 20% 90%;
-    --border: 210 45% 25%;
-    --input: 210 45% 20%;
-    --ring: 199 89% 48%;
-  }
-
-  /* Forest Theme - green nature */
-  .forest {
-    --background: 150 20% 10%;
-    --foreground: 120 10% 90%;
-    --card: 150 20% 13%;
-    --card-foreground: 120 10% 90%;
-    --popover: 150 20% 13%;
-    --popover-foreground: 120 10% 90%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 150 20% 10%;
-    --secondary: 150 18% 18%;
-    --secondary-foreground: 120 10% 90%;
-    --muted: 150 18% 18%;
-    --muted-foreground: 120 8% 55%;
-    --accent: 84 60% 45%;
-    --accent-foreground: 150 20% 10%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 120 10% 90%;
-    --border: 150 18% 22%;
-    --input: 150 18% 18%;
-    --ring: 142 71% 45%;
-  }
-
-  /* Rose Theme - pink/rose gold */
-  .rose {
-    --background: 350 20% 12%;
-    --foreground: 340 15% 90%;
-    --card: 350 20% 15%;
-    --card-foreground: 340 15% 90%;
-    --popover: 350 20% 15%;
-    --popover-foreground: 340 15% 90%;
-    --primary: 340 82% 65%;
-    --primary-foreground: 350 20% 12%;
-    --secondary: 350 18% 20%;
-    --secondary-foreground: 340 15% 90%;
-    --muted: 350 18% 20%;
-    --muted-foreground: 340 12% 55%;
-    --accent: 330 70% 55%;
-    --accent-foreground: 350 20% 12%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 340 15% 90%;
-    --border: 350 18% 25%;
-    --input: 350 18% 20%;
-    --ring: 340 82% 65%;
-  }
-
-  /* Midnight Theme - very dark with purple accents */
-  .midnight {
-    --background: 240 20% 6%;
-    --foreground: 240 10% 92%;
-    --card: 240 20% 9%;
-    --card-foreground: 240 10% 92%;
-    --popover: 240 20% 9%;
-    --popover-foreground: 240 10% 92%;
-    --primary: 250 90% 70%;
-    --primary-foreground: 240 20% 6%;
-    --secondary: 240 18% 14%;
-    --secondary-foreground: 240 10% 92%;
-    --muted: 240 18% 14%;
-    --muted-foreground: 240 8% 50%;
-    --accent: 280 80% 60%;
-    --accent-foreground: 240 20% 6%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 240 10% 92%;
-    --border: 240 18% 18%;
-    --input: 240 18% 14%;
-    --ring: 250 90% 70%;
+    --radius: 0.625rem;
+    --glass-blur: 22px;
+    --glass-sat: 1.6;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
@@ -263,7 +22,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: var(--page);
     font-family: var(--font-sans);
   }
 }
@@ -353,7 +113,7 @@
 
 .ProseMirror hr {
   border: none;
-  border-top: 1px solid hsl(var(--border));
+  border-top: 1px solid hsl(var(--border) / var(--border-a));
   margin: 1.5rem 0;
 }
 
@@ -366,7 +126,7 @@
 }
 
 .ProseMirror pre {
-  background: hsl(var(--muted));
+  background: hsl(var(--muted) / var(--muted-a));
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   font-family: var(--font-mono);
@@ -380,7 +140,7 @@
 }
 
 .ProseMirror blockquote {
-  border-left: 3px solid hsl(var(--border));
+  border-left: 3px solid hsl(var(--border) / var(--border-a));
   padding-left: 1rem;
   margin-left: 0;
   color: hsl(var(--muted-foreground));
@@ -416,7 +176,7 @@
 
 .ProseMirror table td,
 .ProseMirror table th {
-  border: 1px solid hsl(var(--border));
+  border: 1px solid hsl(var(--border) / var(--border-a));
   box-sizing: border-box;
   min-width: 1em;
   padding: 0.5rem;
@@ -425,7 +185,7 @@
 }
 
 .ProseMirror table th {
-  background-color: hsl(var(--muted));
+  background-color: hsl(var(--muted) / var(--muted-a));
   font-weight: 600;
 }
 
@@ -968,33 +728,170 @@
   animation: galaxy-spin 90s linear infinite;
 }
 
-/* ---------------------------------------------------------------------------
-   Sign-in and register screens (components/auth/AuthShell.tsx).
-   Glass panel over a quiet paper backdrop, one amber accent taken from the
-   logo. Light and dark only: every dark theme class maps to the dark variant.
-   The shadcn tokens are remapped inside .gk-auth so Button and Input follow.
-   --------------------------------------------------------------------------- */
+/* ===========================================================================
+   Glass. Everything below reads the palette tokens from lib/themes.ts.
+   =========================================================================== */
+
+/* --- The light behind the glass ------------------------------------------ */
+.gk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--page);
+}
+.gk-glow {
+  position: absolute;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 50%;
+  opacity: var(--glow-strength);
+  will-change: transform;
+}
+.gk-glow-1 {
+  left: -20vmax;
+  top: -26vmax;
+  background: radial-gradient(closest-side, var(--glow-1), transparent);
+  animation: gk-drift-1 26s ease-in-out infinite alternate;
+}
+.gk-glow-2 {
+  right: -24vmax;
+  top: -10vmax;
+  background: radial-gradient(closest-side, var(--glow-2), transparent);
+  animation: gk-drift-2 33s ease-in-out infinite alternate;
+}
+.gk-glow-3 {
+  left: 10vmax;
+  bottom: -38vmax;
+  background: radial-gradient(closest-side, var(--glow-3), transparent);
+  animation: gk-drift-3 39s ease-in-out infinite alternate;
+}
+.gk-glow-4 {
+  right: -8vmax;
+  bottom: -30vmax;
+  width: 54vmax;
+  height: 54vmax;
+  background: radial-gradient(closest-side, var(--glow-4), transparent);
+  animation: gk-drift-4 29s ease-in-out infinite alternate;
+}
+@keyframes gk-drift-1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(22vw, 12vh, 0) scale(1.18); }
+  100% { transform: translate3d(8vw, 30vh, 0) scale(0.92); }
+}
+@keyframes gk-drift-2 {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-26vw, 22vh, 0) scale(0.9); }
+  100% { transform: translate3d(-10vw, 40vh, 0) scale(1.15); }
+}
+@keyframes gk-drift-3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); }
+  50% { transform: translate3d(30vw, -24vh, 0) scale(1.12); }
+  100% { transform: translate3d(48vw, -6vh, 0) scale(1); }
+}
+@keyframes gk-drift-4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-34vw, -18vh, 0) scale(1.2); }
+  100% { transform: translate3d(-12vw, -34vh, 0) scale(0.9); }
+}
+/* A whisper of grain so large glass areas do not band. */
+.gk-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* --- Glass surfaces ------------------------------------------------------- */
+/* Add to anything that should frost what is behind it. Colour comes from the
+   element's own bg-* token, which is already translucent. */
+.glass,
+[class*="bg-popover"] {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+.glass {
+  box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 18px 48px -24px var(--glass-lift);
+}
+[class*="bg-popover"] {
+  box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 20px 44px -18px var(--glass-lift);
+}
+
+/* --- Workspace: two glass panes floating over the light ------------------- */
+.gk-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+.gk-pane {
+  border: 1px solid hsl(var(--border) / var(--border-a));
+}
+.gk-stage {
+  background-color: hsl(var(--background) / calc(var(--background-a) + 0.12));
+  -webkit-backdrop-filter: blur(28px) saturate(var(--glass-sat));
+  backdrop-filter: blur(28px) saturate(var(--glass-sat));
+}
+@media (min-width: 768px) {
+  .gk-shell {
+    gap: 12px;
+    padding: 12px;
+  }
+  .gk-pane {
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 30px 70px -40px var(--glass-lift);
+  }
+  .gk-stage {
+    border-radius: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .gk-pane {
+    border-width: 0;
+  }
+}
+
+/* Each screen rises into place when you navigate to it. */
+@keyframes gk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.gk-enter {
+  animation: gk-rise 420ms var(--ease-out) backwards;
+}
+
+/* A soft light that follows the pointer across tiles. */
+.gk-spot {
+  position: relative;
+  isolation: isolate;
+}
+.gk-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--primary) / 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.gk-spot:hover::before {
+  opacity: 1;
+}
+
+/* Theme changes sweep across the screen from where you clicked. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* --- Sign-in and register (components/auth/AuthShell.tsx) ------------------ */
 .gk-auth {
-  --gk-paper: #f8f4ed;
-  --gk-ink: #1c1b19;
-  --gk-ink-soft: #5d5952;
-  --gk-amber: #9a4410;
-  --gk-disc: rgba(154, 68, 16, 0.28);
-  --gk-disc-2: rgba(28, 27, 25, 0.1);
-  --gk-glass: rgba(255, 255, 255, 0.42);
-  --gk-glass-shine: rgba(255, 255, 255, 0.85);
-  --gk-field: rgba(255, 255, 255, 0.55);
-  --gk-glass-edge: rgba(28, 27, 25, 0.1);
-
-  --background: 40 60% 98%;
-  --foreground: 40 6% 10%;
-  --primary: 23 81% 33%;
-  --primary-foreground: 40 60% 98%;
-  --muted-foreground: 38 6% 34%;
-  --input: 36 14% 72%;
-  --ring: 23 81% 33%;
-  --destructive: 4 74% 40%;
-
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
@@ -1002,84 +899,20 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  overflow: hidden;
-  background: var(--gk-paper);
-  color: var(--gk-ink);
 }
-
-:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth {
-  --gk-paper: #24211d;
-  --gk-ink: #f1ece3;
-  --gk-ink-soft: #c4bdb1;
-  --gk-amber: #e9a461;
-  --gk-disc: rgba(233, 164, 97, 0.34);
-  --gk-disc-2: rgba(241, 236, 227, 0.12);
-  --gk-glass: rgba(255, 248, 236, 0.08);
-  --gk-glass-shine: rgba(255, 255, 255, 0.18);
-  --gk-field: rgba(20, 18, 16, 0.32);
-  --gk-glass-edge: rgba(241, 236, 227, 0.16);
-
-  --background: 40 6% 9%;
-  --foreground: 39 33% 92%;
-  --primary: 30 76% 65%;
-  --primary-foreground: 40 6% 10%;
-  --muted-foreground: 38 12% 72%;
-  --input: 38 8% 46%;
-  --ring: 30 76% 65%;
-  --destructive: 4 90% 72%;
-}
-
-.gk-auth-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* The translucent disc from the logo mark, at room scale, behind the glass. */
-.gk-auth-disc {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--gk-disc);
-}
-.gk-auth-disc-a {
-  width: 440px;
-  height: 440px;
-  left: calc(50% - 60px);
-  top: calc(50% - 300px);
-}
-.gk-auth-disc-b {
-  width: 200px;
-  height: 200px;
-  left: calc(50% - 300px);
-  top: calc(50% + 90px);
-}
-.gk-auth-disc-c {
-  width: 120px;
-  height: 120px;
-  left: calc(50% - 250px);
-  top: calc(50% - 250px);
-  background: var(--gk-disc-2);
-}
-
-/* Fields are tinted, not solid, so the glass shows through them too. */
-.gk-auth-panel input {
-  background: var(--gk-field);
-}
-
 .gk-auth-panel {
   position: relative;
   width: 100%;
-  max-width: 384px;
-  padding: 32px 28px 24px;
-  border: 1px solid var(--gk-glass-edge);
-  border-radius: 10px;
-  background: var(--gk-glass);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
-  /* Lit top edge plus a soft lift: what makes the panel read as glass. */
-  box-shadow: inset 0 1px 0 var(--gk-glass-shine), 0 6px 20px rgba(0, 0, 0, 0.1);
+  max-width: 392px;
+  padding: 34px 28px 24px;
+  border-radius: 18px;
+  border: 1px solid hsl(var(--border) / var(--border-a));
+  background: hsl(var(--background) / var(--background-a));
+  -webkit-backdrop-filter: blur(30px) saturate(var(--glass-sat));
+  backdrop-filter: blur(30px) saturate(var(--glass-sat));
+  box-shadow: inset 0 1px 0 0 var(--glass-shine), 0 40px 80px -40px var(--glass-lift);
+  animation: gk-rise 640ms var(--ease-out) backwards;
 }
-
 .gk-auth-brand {
   margin: 0;
   line-height: 0;
@@ -1089,98 +922,289 @@
   width: auto;
   margin-left: -8px;
 }
-.gk-auth-lockup-dark {
+.gk-auth-lockup-dark,
+[data-mode="dark"] .gk-auth-lockup-light {
   display: none;
 }
-:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth-lockup-light {
-  display: none;
-}
-:is(.dark, .nord, .dracula, .solarized-dark, .ocean, .forest, .rose, .midnight) .gk-auth-lockup-dark {
+[data-mode="dark"] .gk-auth-lockup-dark {
   display: block;
 }
-
 .gk-auth-tagline {
   margin: 10px 0 26px;
   font-family: 'Literata Variable', Georgia, serif;
   font-style: italic;
   font-size: 15px;
   line-height: 1.45;
-  color: var(--gk-ink-soft);
+  color: hsl(var(--muted-foreground));
 }
-
 .gk-auth-panel label {
   display: block;
   margin-bottom: 6px;
   font-size: 14px;
   font-weight: 500;
 }
-
 .gk-auth-error {
   font-size: 14px;
   color: hsl(var(--destructive));
 }
-
 .gk-auth-footer {
   margin: 22px 0 0;
   font-size: 14px;
-  color: var(--gk-ink-soft);
+  color: hsl(var(--muted-foreground));
 }
 .gk-auth-footer a {
-  color: var(--gk-amber);
+  color: hsl(var(--primary));
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
 .gk-auth-about {
-  position: absolute;
+  position: fixed;
   right: 16px;
   bottom: 16px;
+}
+
+/* The FintonLabs info button (components/AboutButton.tsx). */
+.gk-about {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--gk-glass-edge);
   border-radius: 8px;
-  background: transparent;
-  color: var(--gk-ink-soft);
+  border: 1px solid hsl(var(--border) / var(--border-a));
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--background) / var(--background-a));
   transition: color 140ms ease-out, border-color 140ms ease-out;
 }
-.gk-auth-about:hover {
-  color: var(--gk-ink);
-  border-color: var(--gk-ink-soft);
+.gk-about:hover {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--primary) / 0.5);
 }
-.gk-auth-about:focus-visible {
-  outline: 2px solid var(--gk-amber);
+.gk-about:focus-visible {
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
-@media (max-width: 480px) {
-  .gk-auth-panel {
-    padding: 26px 20px 20px;
-  }
-  .gk-auth-disc-a {
-    width: 320px;
-    height: 320px;
-    left: calc(50% - 40px);
-    top: calc(50% - 280px);
-  }
-  .gk-auth-disc-b {
-    left: -60px;
-    top: calc(50% + 150px);
-  }
-  .gk-auth-disc-c {
-    left: 24px;
-    top: calc(50% - 300px);
-  }
+/* --- Headers that follow the theme ---------------------------------------- */
+/* Stored as "animated:<name>" and rendered as .cover-<name>. Each reads the
+   palette, so a page header changes colour with the theme. */
+.cover-mesh,
+.cover-silk,
+.cover-tide,
+.cover-bloom,
+.cover-prism,
+.cover-halo,
+.cover-ribbon,
+.cover-dusk {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--page);
+}
+.cover-mesh::before,
+.cover-silk::before,
+.cover-silk::after,
+.cover-tide::before,
+.cover-tide::after,
+.cover-bloom::before,
+.cover-bloom::after,
+.cover-prism::before,
+.cover-prism::after,
+.cover-halo::before,
+.cover-ribbon::before,
+.cover-dusk::before,
+.cover-dusk::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Mesh: three glows wandering past each other. */
+.cover-mesh::before {
+  inset: -40%;
+  background:
+    radial-gradient(30% 45% at 25% 35%, var(--glow-1), transparent 70%),
+    radial-gradient(28% 40% at 70% 40%, var(--glow-2), transparent 70%),
+    radial-gradient(34% 50% at 50% 75%, var(--glow-3), transparent 70%),
+    radial-gradient(24% 34% at 85% 80%, var(--glow-4), transparent 70%);
+  animation: gk-mesh 16s ease-in-out infinite alternate;
+}
+@keyframes gk-mesh {
+  0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.1); }
+  100% { transform: translate3d(-2%, 6%, 0) rotate(-6deg) scale(1.04); }
+}
+
+/* Silk: a slow colour flow with a sheen passing over it. */
+.cover-silk::before {
+  inset: 0;
+  background: linear-gradient(115deg, var(--glow-1), var(--glow-2), var(--glow-3), var(--glow-4), var(--glow-1));
+  background-size: 400% 100%;
+  animation: gk-silk 22s linear infinite alternate;
+}
+.cover-silk::after {
+  inset: -20% -60%;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%);
+  animation: gk-sheen 7s ease-in-out infinite;
+}
+@keyframes gk-silk {
+  to { background-position: 100% 0; }
+}
+@keyframes gk-sheen {
+  0% { transform: translateX(-60%); }
+  60%, 100% { transform: translateX(60%); }
+}
+
+/* Tide: two rows of waves rolling at different speeds. */
+.cover-tide {
+  background: linear-gradient(180deg, var(--glow-4), var(--glow-3));
+}
+.cover-tide::before,
+.cover-tide::after {
+  left: 0;
+  right: -160px;
+  bottom: 0;
+  height: 58%;
+  background-repeat: repeat-x;
+  background-size: 160px 100%;
+}
+.cover-tide::before {
+  background-image: radial-gradient(90px 46px at 80px 0, transparent 96%, hsl(var(--primary) / 0.32) 100%);
+  animation: gk-tide 8s linear infinite;
+}
+.cover-tide::after {
+  height: 40%;
+  background-image: radial-gradient(90px 40px at 80px 0, transparent 96%, var(--glow-1) 100%);
+  opacity: 0.8;
+  animation: gk-tide 5s linear infinite reverse;
+}
+@keyframes gk-tide {
+  to { transform: translateX(-160px); }
+}
+
+/* Bloom: two glows breathing in turn. */
+.cover-bloom::before,
+.cover-bloom::after {
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 50%;
+}
+.cover-bloom::before {
+  left: 8%;
+  background: radial-gradient(closest-side, var(--glow-1), transparent);
+  animation: gk-bloom 6s ease-in-out infinite;
+}
+.cover-bloom::after {
+  right: 4%;
+  background: radial-gradient(closest-side, var(--glow-2), transparent);
+  animation: gk-bloom 6s ease-in-out -3s infinite;
+}
+@keyframes gk-bloom {
+  0%, 100% { transform: translateY(-50%) scale(0.75); opacity: 0.55; }
+  50% { transform: translateY(-50%) scale(1.15); opacity: 1; }
+}
+
+/* Prism: a slowly turning wheel of colour, softened. */
+.cover-prism::before {
+  left: 50%;
+  top: 50%;
+  width: 160%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, var(--glow-1), var(--glow-2), var(--glow-3), var(--glow-4), var(--glow-1));
+  filter: blur(36px);
+  animation: gk-spin 24s linear infinite;
+}
+.cover-prism::after {
+  inset: 0;
+  background: linear-gradient(180deg, transparent, var(--page));
+  opacity: 0.35;
+}
+@keyframes gk-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Halo: rings rippling out from a glow. */
+.cover-halo {
+  background: radial-gradient(70% 140% at 78% 50%, var(--glow-1), transparent 70%), var(--page);
+}
+.cover-halo::before {
+  width: 140%;
+  aspect-ratio: 1;
+  left: 78%;
+  top: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 22px, hsl(var(--primary) / 0.22) 23px 24px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  animation: gk-halo 5s linear infinite;
+}
+@keyframes gk-halo {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.17); }
+}
+
+/* Ribbon: soft bands of colour sliding diagonally. */
+.cover-ribbon::before {
+  /* Room on every side for one full stripe period of travel. */
+  inset: -220px -260px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--glow-1) 0 60px,
+    var(--glow-2) 60px 120px,
+    var(--glow-3) 120px 180px,
+    var(--glow-4) 180px 240px
+  );
+  filter: blur(18px);
+  animation: gk-ribbon 12s linear infinite;
+}
+@keyframes gk-ribbon {
+  to { transform: translate(-169.7px, -169.7px); }
+}
+
+/* Dusk: a low sun sinking into evening haze. */
+.cover-dusk {
+  background: linear-gradient(180deg, var(--glow-4) 0%, var(--glow-1) 62%, hsl(var(--primary)) 140%);
+}
+.cover-dusk::before {
+  width: 150px;
+  height: 150px;
+  left: calc(50% - 75px);
+  bottom: -40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 244, 228, 0.95), rgba(255, 220, 180, 0.45) 55%, transparent);
+  animation: gk-sun 14s ease-in-out infinite alternate;
+}
+.cover-dusk::after {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, var(--glow-2));
+  opacity: 0.7;
+}
+@keyframes gk-sun {
+  from { transform: translateY(-46px); }
+  to { transform: translateY(18px); }
+}
+
+/* --- Motion settings ------------------------------------------------------ */
+/* "Calm" (Settings > Appearance) stills the background and page headers. */
+[data-motion="calm"] .gk-glow,
+[data-motion="calm"] [class*="cover-"],
+[data-motion="calm"] [class*="cover-"]::before,
+[data-motion="calm"] [class*="cover-"]::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gk-auth *,
-  .gk-auth *::before,
-  .gk-auth *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

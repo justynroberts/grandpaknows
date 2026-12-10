@@ -33,6 +33,29 @@ function WorkspaceContent({
   useEffect(() => {
     setDrawerOpen(false)
   }, [pathname])
+
+  // Replay the entrance when the route changes, without remounting the page.
+  const stageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    el.classList.remove('gk-enter')
+    void el.offsetWidth
+    el.classList.add('gk-enter')
+  }, [pathname])
+
+  // Tiles marked .gk-spot light up under the pointer.
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const tile = (e.target as Element | null)?.closest?.('.gk-spot') as HTMLElement | null
+      if (!tile) return
+      const r = tile.getBoundingClientRect()
+      tile.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      tile.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    document.addEventListener('pointermove', onMove, { passive: true })
+    return () => document.removeEventListener('pointermove', onMove)
+  }, [])
   useEffect(() => {
     if (!drawerOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -238,14 +261,14 @@ function WorkspaceContent({
   }, [])
 
   return (
-    <div className="flex h-screen">
+    <div className="gk-shell">
       {/* Phone: a menu button and a dimmed backdrop for the drawer */}
       <button
         type="button"
         onClick={() => setDrawerOpen(true)}
         aria-label="Open navigation"
         aria-expanded={drawerOpen}
-        className="md:hidden fixed top-3 left-3 z-40 flex h-11 w-11 items-center justify-center rounded-md border bg-card text-foreground"
+        className="md:hidden fixed top-3 left-3 z-40 flex h-11 w-11 items-center justify-center rounded-lg border bg-card text-foreground glass"
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -258,7 +281,7 @@ function WorkspaceContent({
       )}
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-transform duration-150 ease-out md:static md:z-auto md:max-w-none md:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-transform duration-200 ease-out md:static md:z-auto md:max-w-none md:translate-x-0',
           drawerOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -277,8 +300,10 @@ function WorkspaceContent({
           }}
         />
       </div>
-      <main className="flex-1 min-w-0 overflow-auto pt-14 md:pt-0">
-        {children}
+      <main className="gk-pane gk-stage flex-1 min-w-0 overflow-auto pt-14 md:pt-0">
+        <div ref={stageRef} className="gk-enter min-h-full">
+          {children}
+        </div>
       </main>
 
       {/* Notification toggle button - fixed position */}

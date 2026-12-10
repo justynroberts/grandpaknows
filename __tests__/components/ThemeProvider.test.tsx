@@ -1,233 +1,176 @@
 import React from 'react'
-import { render, screen, act } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { ThemeProvider, themeScript } from '@/components/ThemeProvider'
+import { PALETTES, themeCss, LEGACY_THEMES, saveChoice } from '@/lib/themes'
 
-// Mock localStorage
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: jest.fn((key: string) => store[key] || null),
-    setItem: jest.fn((key: string, value: string) => {
-      store[key] = value
-    }),
-    removeItem: jest.fn((key: string) => {
-      delete store[key]
-    }),
-    clear: jest.fn(() => {
-      store = {}
-    }),
-  }
-})()
-
+let store: Record<string, string> = {}
+const localStorageMock = {
+  getItem: jest.fn((key: string) => (key in store ? store[key] : null)),
+  setItem: jest.fn((key: string, value: string) => {
+    store[key] = value
+  }),
+  removeItem: jest.fn((key: string) => {
+    delete store[key]
+  }),
+  clear: jest.fn(() => {
+    store = {}
+  }),
+}
 Object.defineProperty(window, 'localStorage', { value: localStorageMock })
 
-// Mock matchMedia
-const mockMatchMedia = jest.fn().mockImplementation((query) => ({
-  matches: false,
+let systemDark = false
+window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+  matches: query.includes('dark') ? systemDark : false,
   media: query,
-  onchange: null,
-  addListener: jest.fn(),
-  removeListener: jest.fn(),
   addEventListener: jest.fn(),
   removeEventListener: jest.fn(),
-  dispatchEvent: jest.fn(),
 }))
 
-window.matchMedia = mockMatchMedia
+function renderProvider() {
+  render(
+    <ThemeProvider>
+      <div>Content</div>
+    </ThemeProvider>
+  )
+}
+
+const root = () => document.documentElement
 
 describe('ThemeProvider', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    localStorageMock.clear()
+    store = {}
+    systemDark = false
     document.documentElement.className = ''
+    document.documentElement.removeAttribute('data-palette')
+    document.documentElement.removeAttribute('data-mode')
+    document.documentElement.removeAttribute('data-motion')
     document.body.className = ''
   })
 
-  describe('rendering', () => {
-    it('should render children', () => {
-      render(
-        <ThemeProvider>
-          <div>Test Content</div>
-        </ThemeProvider>
-      )
-      expect(screen.getByText('Test Content')).toBeInTheDocument()
-    })
+  it('renders children', () => {
+    renderProvider()
+    expect(screen.getByText('Content')).toBeInTheDocument()
   })
 
-  describe('theme initialization', () => {
-    it('should add dark class by default when no theme saved', () => {
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dark')).toBe(true)
-    })
-
-    it('should apply saved dark theme', () => {
-      localStorageMock.getItem.mockReturnValueOnce('dark')
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dark')).toBe(true)
-    })
-
-    it('should not add any theme class for light theme', () => {
-      localStorageMock.getItem.mockReturnValueOnce('light')
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dark')).toBe(false)
-      expect(document.documentElement.classList.contains('light')).toBe(false)
-    })
-
-    it('should apply sepia theme', () => {
-      localStorageMock.getItem.mockReturnValueOnce('sepia')
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('sepia')).toBe(true)
-    })
-
-    it('should apply nord theme', () => {
-      localStorageMock.getItem.mockReturnValueOnce('nord')
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('nord')).toBe(true)
-    })
-
-    it('should apply dracula theme', () => {
-      localStorageMock.getItem.mockReturnValueOnce('dracula')
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dracula')).toBe(true)
-    })
+  it('defaults to the amber palette in dark mode', () => {
+    renderProvider()
+    expect(root().getAttribute('data-palette')).toBe('amber')
+    expect(root().getAttribute('data-mode')).toBe('dark')
+    expect(root().classList.contains('dark')).toBe(true)
+    expect(root().getAttribute('data-motion')).toBe('full')
   })
 
-  describe('system theme', () => {
-    it('should apply dark when system prefers dark', () => {
-      localStorageMock.getItem.mockReturnValueOnce('system')
-      mockMatchMedia.mockReturnValueOnce({
-        matches: true,
-        media: '(prefers-color-scheme: dark)',
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-      })
-
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dark')).toBe(true)
-    })
-
-    it('should not apply dark when system prefers light', () => {
-      localStorageMock.getItem.mockReturnValueOnce('system')
-      mockMatchMedia.mockReturnValueOnce({
-        matches: false,
-        media: '(prefers-color-scheme: dark)',
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-      })
-
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.documentElement.classList.contains('dark')).toBe(false)
-    })
+  it('applies a saved palette and light mode', () => {
+    store = { palette: 'sage', mode: 'light' }
+    renderProvider()
+    expect(root().getAttribute('data-palette')).toBe('sage')
+    expect(root().getAttribute('data-mode')).toBe('light')
+    expect(root().classList.contains('dark')).toBe(false)
   })
 
-  describe('font initialization', () => {
-    it('should apply the default grotesk face when no font saved', () => {
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.body.classList.contains('font-grotesk')).toBe(true)
-    })
-
-    it('should map a retired serif choice onto Literata', () => {
-      localStorageMock.getItem
-        .mockReturnValueOnce(null) // theme
-        .mockReturnValueOnce('merriweather') // font
-
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
-      expect(document.body.classList.contains('font-literata')).toBe(true)
-    })
+  it('ignores an unknown palette', () => {
+    store = { palette: 'not-a-palette', mode: 'light' }
+    renderProvider()
+    expect(root().getAttribute('data-palette')).toBe('amber')
   })
 
-  describe('cleanup', () => {
-    it('should remove theme classes before applying new theme', () => {
-      document.documentElement.classList.add('sepia')
-      localStorageMock.getItem.mockReturnValueOnce('dark')
+  it('follows the system in system mode', () => {
+    store = { palette: 'plum', mode: 'system' }
+    systemDark = true
+    renderProvider()
+    expect(root().getAttribute('data-mode')).toBe('dark')
 
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
+    systemDark = false
+    document.documentElement.className = ''
+    renderProvider()
+    expect(root().getAttribute('data-mode')).toBe('light')
+  })
 
-      expect(document.documentElement.classList.contains('sepia')).toBe(false)
-      expect(document.documentElement.classList.contains('dark')).toBe(true)
-    })
+  it.each(Object.entries(LEGACY_THEMES).filter(([, [, mode]]) => mode !== 'system'))(
+    'maps the old "%s" theme onto a palette and mode',
+    (old, [palette, mode]) => {
+      store = { theme: old }
+      renderProvider()
+      expect(root().getAttribute('data-palette')).toBe(palette)
+      expect(root().getAttribute('data-mode')).toBe(mode)
+    }
+  )
 
-    it('should remove font classes before applying new font', () => {
-      document.body.classList.add('font-literata')
-      localStorageMock.getItem
-        .mockReturnValueOnce(null)
-        .mockReturnValueOnce('system')
+  it('prefers the new settings over the old theme', () => {
+    store = { theme: 'forest', palette: 'rose', mode: 'light' }
+    renderProvider()
+    expect(root().getAttribute('data-palette')).toBe('rose')
+    expect(root().getAttribute('data-mode')).toBe('light')
+  })
 
-      render(
-        <ThemeProvider>
-          <div>Content</div>
-        </ThemeProvider>
-      )
+  it('applies calm motion', () => {
+    store = { motion: 'calm' }
+    renderProvider()
+    expect(root().getAttribute('data-motion')).toBe('calm')
+  })
 
-      expect(document.body.classList.contains('font-literata')).toBe(false)
-      expect(document.body.classList.contains('font-system')).toBe(true)
-    })
+  it('applies the default face, and maps a retired serif onto Literata', () => {
+    renderProvider()
+    expect(document.body.classList.contains('font-grotesk')).toBe(true)
+
+    store = { font: 'merriweather' }
+    renderProvider()
+    expect(document.body.classList.contains('font-literata')).toBe(true)
+    expect(document.body.classList.contains('font-grotesk')).toBe(false)
+  })
+
+  it('saveChoice stores and applies at once', () => {
+    renderProvider()
+    saveChoice('palette', 'ember')
+    saveChoice('mode', 'light')
+    expect(store.palette).toBe('ember')
+    expect(root().getAttribute('data-palette')).toBe('ember')
+    expect(root().getAttribute('data-mode')).toBe('light')
   })
 })
 
 describe('themeScript', () => {
-  it('should be a non-empty string', () => {
-    expect(typeof themeScript).toBe('string')
-    expect(themeScript.length).toBeGreaterThan(0)
-  })
-
-  it('should contain theme logic', () => {
-    expect(themeScript).toContain('localStorage.getItem')
-    expect(themeScript).toContain('theme')
-    expect(themeScript).toContain('dark')
-  })
-
-  it('should be a self-executing function', () => {
-    expect(themeScript).toMatch(/^\s*\(function\(\)/)
-    expect(themeScript).toMatch(/\}\)\(\);\s*$/)
-  })
-
-  it('should handle errors gracefully', () => {
-    expect(themeScript).toContain('try')
+  it('is a self-invoking function guarded by try/catch', () => {
+    expect(themeScript).toMatch(/^\(function\(\)\{try\{/)
+    expect(themeScript).toMatch(/\}\)\(\);$/)
     expect(themeScript).toContain('catch')
+  })
+
+  it('applies the saved choice when run on its own', () => {
+    store = { palette: 'harbour', mode: 'light', motion: 'calm' }
+    // eslint-disable-next-line no-new-func
+    new Function(themeScript)()
+    expect(root().getAttribute('data-palette')).toBe('harbour')
+    expect(root().getAttribute('data-mode')).toBe('light')
+    expect(root().getAttribute('data-motion')).toBe('calm')
+  })
+})
+
+describe('themeCss', () => {
+  const css = themeCss()
+
+  it('defines every palette in both modes', () => {
+    for (const p of PALETTES) {
+      expect(css).toContain(`[data-palette="${p.id}"][data-mode="light"]{`)
+      expect(css).toContain(`[data-palette="${p.id}"][data-mode="dark"]{`)
+    }
+  })
+
+  it('gives each block the full token set', () => {
+    const blocks = css.split('\n')
+    expect(blocks).toHaveLength(PALETTES.length * 2 + 1)
+    for (const block of blocks) {
+      for (const token of ['--page:', '--background:', '--foreground:', '--primary:', '--border:', '--glow-1:', '--card-a:']) {
+        expect(block).toContain(token)
+      }
+    }
+  })
+
+  it('writes colours as HSL triplets the Tailwind tokens can use', () => {
+    expect(css).toMatch(/--primary:\d+ \d+% \d+%/)
+  })
+
+  it('contains nothing that could break out of a style element', () => {
+    expect(css).not.toMatch(/[<>]/)
   })
 })

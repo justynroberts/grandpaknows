@@ -316,7 +316,7 @@ export function AIChat({ editor, pageContent, isOpen, onClose }: AIChatProps) {
   let codeBlockCounter = 0
 
   return (
-    <div className="fixed right-0 top-0 h-full w-[400px] bg-background border-l shadow-lg flex flex-col z-50">
+    <div className="fixed right-0 top-0 h-full w-[400px] max-w-full bg-popover border-l flex flex-col z-50">
       {/* Header with action buttons */}
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <div className="flex items-center gap-2">

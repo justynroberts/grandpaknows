@@ -441,7 +441,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
         {/* Cover */}
         {page.cover ? (
           <div
-            className={`h-48 bg-cover bg-center relative group cursor-pointer ${
+            className={`h-48 bg-cover bg-center relative overflow-hidden group cursor-pointer ${
               page.cover.startsWith('animated:')
                 ? `cover-${page.cover.replace('animated:', '')}`
                 : ''
@@ -714,7 +714,7 @@ export function PageEditor({ page: initialPage, breadcrumb, isFavorite: initialF
 
         {/* Zen Mode Overlay */}
         {zenMode && (
-          <div className="fixed inset-0 z-50 bg-background flex flex-col">
+          <div className="fixed inset-0 z-50 bg-background glass flex flex-col">
             {/* Exit button */}
             <div className="absolute top-4 right-4">
               <Tooltip>

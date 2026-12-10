@@ -1,6 +1,7 @@
 // MIT License - Copyright (c) fintonlabs.com
 'use client'
 
+import { AboutButton } from '@/components/AboutButton'
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -363,7 +364,7 @@ export function Sidebar({
   }
 
   return (
-    <div className="w-72 h-screen flex flex-col bg-card border-r" data-tour="sidebar">
+    <div className="gk-pane glass w-72 h-full flex flex-col bg-card" data-tour="sidebar">
       {/* Workspace Header */}
       <div className="p-3 pt-8 border-b">
         <DropdownMenu>
@@ -507,11 +508,11 @@ export function Sidebar({
       </div>
 
       {/* Trash Link */}
-      <div className="p-2 border-t">
+      <div className="p-2 border-t flex items-center gap-1">
         <Link
           href="/trash"
           className={cn(
-            'flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent/50 transition-colors',
+            'flex flex-1 items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent/50 transition-colors',
             pathname === '/trash' && 'bg-accent'
           )}
           data-testid="sidebar-trash"
@@ -520,6 +521,7 @@ export function Sidebar({
           <Trash2 className="h-4 w-4 text-muted-foreground" />
           <span>Trash</span>
         </Link>
+        <AboutButton className="ml-auto flex-shrink-0" />
       </div>
     </div>
   )

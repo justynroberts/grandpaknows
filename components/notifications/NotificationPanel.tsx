@@ -103,7 +103,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       {/* Panel */}
       <div
         className={cn(
-          'fixed right-0 top-0 h-full w-96 bg-gradient-to-b from-card to-card/95 border-l border-border/50 shadow-2xl z-50',
+          'fixed right-0 top-0 h-full w-96 bg-popover border-l z-50',
           'transform transition-all duration-500 ease-out',
           isOpen ? 'translate-x-0' : 'translate-x-full'
         )}

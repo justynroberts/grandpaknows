@@ -1,93 +1,34 @@
 'use client'
 
 import { useEffect } from 'react'
+import { applyTheme } from '@/lib/themes'
 
-const THEME_CLASSES = ['dark', 'sepia', 'nord', 'dracula', 'solarized-dark', 'solarized-light', 'ocean', 'forest', 'rose', 'midnight']
-const FONT_CLASSES = ['font-grotesk', 'font-literata', 'font-system']
+export { themeScript } from '@/lib/themes'
 
-/** Font choices from before the picker was cut to three map onto what remains. */
-function normaliseFont(saved: string | null): string {
-  if (saved === 'literata' || saved === 'merriweather') return 'literata'
-  if (saved === 'system') return 'system'
-  return 'grotesk'
-}
-
+/**
+ * Applies the saved palette, mode, motion and font (see lib/themes.ts), and
+ * follows the system appearance while the mode is "system". The inline
+ * themeScript has already done this once before first paint.
+ */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Load and apply saved theme
-    const savedTheme = localStorage.getItem('theme')
-    const root = document.documentElement
+    applyTheme()
 
-    // Remove all theme classes first
-    THEME_CLASSES.forEach(cls => root.classList.remove(cls))
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onSystemChange = () => applyTheme()
+    media.addEventListener?.('change', onSystemChange)
 
-    if (savedTheme) {
-      if (savedTheme === 'system') {
-        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        if (systemDark) root.classList.add('dark')
-      } else if (savedTheme === 'light') {
-        // Light is default, no class needed
-      } else if (THEME_CLASSES.includes(savedTheme)) {
-        root.classList.add(savedTheme)
-      }
-    } else {
-      // Default to dark if no theme saved
-      root.classList.add('dark')
+    // Another tab changed the theme.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || ['palette', 'mode', 'motion', 'font', 'theme'].includes(e.key)) applyTheme()
     }
+    window.addEventListener('storage', onStorage)
 
-    // Load and apply saved font
-    const savedFont = localStorage.getItem('font')
-    const body = document.body
-
-    // Remove all font classes first
-    FONT_CLASSES.forEach(cls => body.classList.remove(cls))
-
-    body.classList.add(`font-${normaliseFont(savedFont)}`)
-
-    // Listen for system theme changes if using system theme
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = () => {
-      const currentTheme = localStorage.getItem('theme')
-      if (currentTheme === 'system') {
-        THEME_CLASSES.forEach(cls => root.classList.remove(cls))
-        if (mediaQuery.matches) {
-          root.classList.add('dark')
-        }
-      }
+    return () => {
+      media.removeEventListener?.('change', onSystemChange)
+      window.removeEventListener('storage', onStorage)
     }
-
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
 
   return <>{children}</>
 }
-
-// Script to run before React hydration to prevent flash
-export const themeScript = `
-(function() {
-  try {
-    var theme = localStorage.getItem('theme');
-    var root = document.documentElement;
-    var themeClasses = ['dark', 'sepia', 'nord', 'dracula', 'solarized-dark', 'solarized-light', 'ocean', 'forest', 'rose', 'midnight'];
-
-    themeClasses.forEach(function(cls) { root.classList.remove(cls); });
-
-    if (theme === 'system') {
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        root.classList.add('dark');
-      }
-    } else if (theme === 'light') {
-      // Light is default
-    } else if (theme && themeClasses.indexOf(theme) !== -1) {
-      root.classList.add(theme);
-    } else {
-      root.classList.add('dark');
-    }
-
-    var font = localStorage.getItem('font');
-    var face = (font === 'literata' || font === 'merriweather') ? 'literata' : (font === 'system' ? 'system' : 'grotesk');
-    document.body.classList.add('font-' + face);
-  } catch (e) {}
-})();
-`

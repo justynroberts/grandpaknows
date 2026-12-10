@@ -11,6 +11,18 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
+// Headers drawn from the current palette, so they change with the theme.
+const THEME_COVERS = [
+  { id: 'animated:mesh', name: 'Mesh', className: 'cover-mesh' },
+  { id: 'animated:silk', name: 'Silk', className: 'cover-silk' },
+  { id: 'animated:tide', name: 'Tide', className: 'cover-tide' },
+  { id: 'animated:bloom', name: 'Bloom', className: 'cover-bloom' },
+  { id: 'animated:prism', name: 'Prism', className: 'cover-prism' },
+  { id: 'animated:halo', name: 'Halo', className: 'cover-halo' },
+  { id: 'animated:ribbon', name: 'Ribbon', className: 'cover-ribbon' },
+  { id: 'animated:dusk', name: 'Dusk', className: 'cover-dusk' },
+]
+
 // Animated covers (stored as class names with animated: prefix)
 const ANIMATED_COVERS = [
   { id: 'animated:aurora', name: 'Aurora', className: 'cover-aurora' },
@@ -96,10 +108,33 @@ export function CoverPicker({ open, onOpenChange, onSelect, currentCover }: Cove
 
         <ScrollArea className="h-96">
           <div className="space-y-6">
+            {/* Theme covers */}
+            <div>
+              <p className="text-sm font-medium mb-2">Follows your theme</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {THEME_COVERS.map((cover) => (
+                  <button
+                    key={cover.id}
+                    className={`h-20 rounded-lg border-2 transition-colors ${cover.className} ${
+                      currentCover === cover.id ? 'border-primary' : 'border-transparent hover:border-primary/60'
+                    }`}
+                    onClick={() => handleSelect(cover.id)}
+                    data-testid={`cover-${cover.id}`}
+                    title={cover.name}
+                    aria-pressed={currentCover === cover.id}
+                  >
+                    <span className="absolute bottom-1.5 left-1.5 text-[11px] font-medium text-white bg-black/35 px-1.5 py-0.5 rounded">
+                      {cover.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Animated Covers */}
             <div>
               <p className="text-sm font-medium mb-2">Animated</p>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {ANIMATED_COVERS.map((cover) => (
                   <button
                     key={cover.id}

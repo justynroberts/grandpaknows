@@ -53,16 +53,19 @@ export default async function SettingsPage() {
     <div className="max-w-2xl mx-auto px-8 py-12">
       <h1 className="text-3xl font-bold mb-8">Settings</h1>
 
-      <div className="space-y-4">
-        {settingsLinks.map((link) => {
+      <div className="space-y-3">
+        {settingsLinks.map((link, i) => {
           const Icon = link.icon
           return (
             <Link
               key={link.href}
               href={link.href}
-              className="flex items-center gap-4 p-4 rounded-lg border hover:bg-accent transition-colors"
+              className="gk-spot gk-enter flex items-center gap-4 p-4 rounded-xl border bg-card/60 hover:border-primary/40 transition-colors"
+              style={{ animationDelay: `${60 + i * 45}ms` }}
             >
-              <Icon className="h-5 w-5 text-muted-foreground" />
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="h-5 w-5" />
+              </span>
               <div>
                 <h2 className="font-medium">{link.title}</h2>
                 <p className="text-sm text-muted-foreground">{link.description}</p>

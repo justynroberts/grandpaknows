@@ -34,7 +34,7 @@ export function PublicPageView({ page }: PublicPageViewProps) {
       {/* Cover */}
       {page.cover ? (
         <div
-          className={`h-48 bg-cover bg-center ${
+          className={`h-48 bg-cover bg-center relative overflow-hidden ${
             page.cover.startsWith('animated:')
               ? `cover-${page.cover.replace('animated:', '')}`
               : ''

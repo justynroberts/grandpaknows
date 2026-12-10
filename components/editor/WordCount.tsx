@@ -66,7 +66,7 @@ export function WordCount({ editor }: WordCountProps) {
       </button>
 
       {isExpanded && (
-        <div className="absolute bottom-full right-0 mb-2 p-4 bg-card border border-border rounded-lg shadow-xl min-w-[200px]">
+        <div className="absolute bottom-full right-0 mb-2 p-4 bg-popover border rounded-lg min-w-[200px]">
           <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
             <Hash className="h-4 w-4" />
             Document Statistics

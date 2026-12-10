@@ -65,4 +65,4 @@ public/brand/          logo assets
 
 ## Design direction
 
-Glass chrome over a quiet backdrop, solid paper for the writing surface, one amber accent, light and dark only. Fonts: Literata (brand and reading), Golos Text (interface), Azeret Mono (data and code), bundled. Icons: Solar, linear weight, imported only through `components/icons.ts`. The sign-in screens follow the direction (see DESIGN.md); the workspace still uses the old shadcn tokens and the 12 themes.
+Glass over a drifting backdrop, eight palettes each in light and dark (`lib/themes.ts` is the only theme source; amber is the default). Fonts: Literata (brand and reading), Golos Text (interface), Azeret Mono (data and code), bundled. Icons: Solar, linear weight, imported only through `components/icons.ts`. Use the translucent tokens and `.glass` for new chrome; respect `data-motion="calm"` and reduced motion for anything animated. See DESIGN.md.
